@@ -59,6 +59,12 @@ jobs:
           "$RUNNER_TEMP/gno" fmt -diff ./p/card ./r/wrapped ./r/wrapped/v2 ./r/wrapped/v3 ./r/lounge
           "$RUNNER_TEMP/gno" lint ./p/card ./r/wrapped ./r/wrapped/v2 ./r/wrapped/v3 ./r/lounge
           "$RUNNER_TEMP/gno" test -v ./p/card ./r/wrapped ./r/wrapped/v2 ./r/wrapped/v3 ./r/lounge
+      # The same packages under their mainnet paths, as deployed.
+      - name: mainnet copies
+        working-directory: gno
+        env:
+          GNOROOT: ${{ github.workspace }}/.gnoroot
+        run: GNO="$RUNNER_TEMP/gno" ./mainnet.sh
 
   web:
     runs-on: ubuntu-latest

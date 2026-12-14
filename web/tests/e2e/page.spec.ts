@@ -978,9 +978,9 @@ test.describe('demo yearbook', () => {
     await demo.getByLabel('Your line (optional)').fill('hello from the tavern');
     await demo.getByRole('button', { name: 'Sign the demo with Adena' }).click();
     await expect(demo).toContainText('Signed the demo yearbook.');
-    await expect(demo.getByRole('link', { name: 'See your card on chain' })).toHaveAttribute('href', /\/wrapped\/v3:demo\/g1visitorq+$/);
+    await expect(demo.getByRole('link', { name: 'See your card on chain' })).toHaveAttribute('href', /\/wrapped\/v1:demo\/g1visitorq+$/);
     const tx = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; args: string[] } }[]; networkInfo: { chainId: string } } }).adenaTx);
-    expect(tx.networkInfo.chainId).toBe('onyx-1');
+    expect(tx.networkInfo.chainId).toBe('gnoland-1');
     expect(tx.messages[0].value).toMatchObject({ func: 'SignDemo', args: ['hello from the tavern'] });
     await demo.getByLabel('Join the lounge bar').fill('what is everyone having?');
     await demo.getByRole('button', { name: 'Take a seat with Adena' }).click();
@@ -995,13 +995,13 @@ test.describe('yearbook', () => {
     await yearbook(page, { claim: CLAIM, signed: null });
     await open(page, `/s1/${ADDR}?fixture=full`);
     await expect(card(page)).toContainText('Put your persona, Realm Hopper, and your achievements on chain');
-    await expect(card(page)).toContainText('About 0.4 test GNOT');
+    await expect(card(page)).toContainText('About 0.4 GNOT');
     await card(page).getByLabel('Your line (optional)').fill('hello, season one');
     await card(page).getByRole('button', { name: 'Sign with Adena' }).click();
     await expect(card(page)).toContainText('Signed on chain as Realm Hopper.');
-    await expect(card(page).getByRole('link', { name: 'See your card on chain' })).toHaveAttribute('href', new RegExp(`/wrapped/v3:s1/${ADDR}$`));
+    await expect(card(page).getByRole('link', { name: 'See your card on chain' })).toHaveAttribute('href', new RegExp(`/wrapped/v1:s1/${ADDR}$`));
     const tx = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; caller: string; args: string[] } }[]; networkInfo: { chainId: string } } }).adenaTx);
-    expect(tx.networkInfo.chainId).toBe('onyx-1');
+    expect(tx.networkInfo.chainId).toBe('gnoland-1');
     expect(tx.messages[0].value).toMatchObject({ func: 'Sign', caller: ADDR });
     expect(tx.messages[0].value.args).toEqual(['s1', 'realm-hopper', 'century,streak', '77,12,9,100', '7', '5052', CLAIM.proof, 'hello, season one']);
 
@@ -1010,10 +1010,10 @@ test.describe('yearbook', () => {
     await card(page).getByRole('button', { name: 'Take a seat with Adena' }).click();
     await expect(card(page)).toContainText("You're seated at table 1.");
     const seat = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; pkg_path: string; args: string[] } }[] } }).adenaTx);
-    expect(seat.messages[0].value).toMatchObject({ func: 'Enter', pkg_path: 'gno.land/r/nym-realmwrapped001/lounge', args: ['first round is on me'] });
+    expect(seat.messages[0].value).toMatchObject({ func: 'Enter', pkg_path: 'gno.land/r/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/lounge/v1', args: ['first round is on me'] });
   });
 
-  test('Adena never answers after the switch to Onyx: the chain shows the signature and the card follows', async ({ page }) => {
+  test('Adena never answers after the switch to mainnet: the chain shows the signature and the card follows', async ({ page }) => {
     // no signature on chain until the transaction is out; then the chain has it
     let sent = false;
     await page.exposeFunction('txSent', () => { sent = true; });
@@ -1063,12 +1063,12 @@ test.describe('yearbook', () => {
     await expect(card(page).getByRole('button', { name: 'Sign with Adena' })).toBeDisabled();
   });
 
-  test("the testnet doesn't answer: says so, holds the button, and comes back by itself", async ({ page }) => {
+  test("the chain doesn't answer: says so, holds the button, and comes back by itself", async ({ page }) => {
     await page.clock.install();
     let down = true;
     await page.route('**/api/claim/**', (r) => r.fulfill({ json: { claim: CLAIM, signed: null, ...(down ? { chain: 'down' } : {}) } }));
     await open(page, `/s1/${ADDR}?fixture=full`);
-    await expect(card(page).getByRole('status')).toHaveText("The gno.land testnet isn't answering right now, so signing is paused. This card checks again by itself.");
+    await expect(card(page).getByRole('status')).toHaveText("gno.land isn't answering right now, so signing is paused. This card checks again by itself.");
     await expect(card(page).getByRole('button', { name: 'Sign with Adena' })).toBeDisabled();
     down = false;
     await page.clock.runFor(30_000);

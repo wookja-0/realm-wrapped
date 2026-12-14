@@ -27,17 +27,16 @@ export const CONFIG = {
     chromium: 'https://chromewebstore.google.com/detail/adena/oefglhbffgfkcpboeackfgdagmlnihnh',
     firefox: 'https://addons.mozilla.org/firefox/addon/adena/',
   },
-  // The yearbook realm (gno/r/wrapped) the recap signs, and the chain it's on: the Onyx testnet for
-  // now, a local gnodev while developing (chain "dev", http://127.0.0.1:26657).
+  // The yearbook realm (gno/r/wrapped/v3, deployed by gno/mainnet.sh) the recap signs, and the chain
+  // it's on: gno.land mainnet; a local gnodev while developing (chain "dev", http://127.0.0.1:26657).
   YEARBOOK: {
-    CHAIN_ID: process.env.NEXT_PUBLIC_YEARBOOK_CHAIN_ID ?? 'onyx-1',
-    RPC_URL: process.env.NEXT_PUBLIC_YEARBOOK_RPC_URL ?? 'https://rpc.onyx.testnets.gno.land:443',
-    REALM_PATH: process.env.NEXT_PUBLIC_YEARBOOK_REALM_PATH ?? 'gno.land/r/nym-realmwrapped001/wrapped/v3',
-    // gnoweb serving the realm's pages (<GNOWEB_URL>/r/…/wrapped/v3:<season>/<address>)
-    GNOWEB_URL: process.env.NEXT_PUBLIC_YEARBOOK_GNOWEB_URL ?? 'https://onyx.testnets.gno.land',
+    CHAIN_ID: process.env.NEXT_PUBLIC_YEARBOOK_CHAIN_ID ?? 'gnoland-1',
+    RPC_URL: process.env.NEXT_PUBLIC_YEARBOOK_RPC_URL ?? 'https://rpc.gno.land:443',
+    REALM_PATH: process.env.NEXT_PUBLIC_YEARBOOK_REALM_PATH ?? 'gno.land/r/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/wrapped/v1',
+    // gnoweb serving the realm's pages (<GNOWEB_URL>/r/…/wrapped/v1:<season>/<address>)
+    GNOWEB_URL: process.env.NEXT_PUBLIC_YEARBOOK_GNOWEB_URL ?? 'https://gno.land',
     // the lounge (gno/r/lounge), where signers take their seats
-    LOUNGE_PATH: process.env.NEXT_PUBLIC_YEARBOOK_LOUNGE_PATH ?? 'gno.land/r/nym-realmwrapped001/lounge',
-    FAUCET_URL: 'https://faucet.gno.land',
+    LOUNGE_PATH: process.env.NEXT_PUBLIC_YEARBOOK_LOUNGE_PATH ?? 'gno.land/r/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/lounge/v1',
   },
   // BuilderSlide shows at most this many cards, then "+N more" (real max is 300+ realms).
   BUILDER_MAX_CARDS: 3,

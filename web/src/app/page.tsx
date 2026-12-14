@@ -24,7 +24,7 @@ export default async function Home() {
   );
 }
 
-// The yearbook's signature count, read off the testnet at request time rather than in the prerender:
+// The yearbook's signature count, read off the chain at request time rather than in the prerender:
 // a slow or down RPC then costs this one line, not the build.
 async function Signers({ season }: { season: string }) {
   await connection();
