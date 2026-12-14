@@ -76,12 +76,12 @@ gnoweb's own forms on these pages print `gnokey` commands; with Adena, sign and 
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/album.png" alt="Season 1 on gnoweb: the season's status and signer count, a DeFi Pilot card drawn by the realm with its line, signers per persona, and the root with the mainnet block it runs to"></td>
-    <td width="50%"><img src="docs/screenshots/lounge.png" alt="The lounge on gnoweb: table 1 with one seat taken by a DeFi Pilot card and its line, the other personas' seats drawn as dashed, faded outlines"></td>
+    <td width="50%"><img src="docs/screenshots/album.png" alt="Season 1 on gnoweb on mainnet: the season's status and signer count, a DeFi Pilot card drawn by the realm with its line, signers per persona, and the root with the mainnet block it runs to"></td>
+    <td width="50%"><img src="docs/screenshots/lounge.png" alt="The lounge on gnoweb on mainnet: table 1 with one seat taken by a DeFi Pilot card and its line, the other personas' seats drawn as dashed, faded outlines"></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/yearbook.png" alt="The yearbook card on a recap after signing: signed on chain as DeFi Pilot, a link to the card, and seated at table 1 in the lounge"></td>
-    <td width="50%"><img src="docs/screenshots/demo.png" alt="The demo season on gnoweb: open to every address, a Visitor card signed at block 1,844,888 with its line"></td>
+    <td width="50%"><img src="docs/screenshots/demo.png" alt="The demo season on gnoweb on mainnet: open to every address, a Visitor card signed at block 2,279,266 with its line"></td>
   </tr>
 </table>
 
@@ -95,7 +95,7 @@ gnoweb's own forms on these pages print `gnokey` commands; with Adena, sign and 
 | Nobody can sign with another address's recap | The realm builds the leaf from the caller's address ([`Sign`](gno/r/wrapped/v3/wrapped.gno)); `TestSignRejectsAnotherAddressesProof` replays one address's proof from another, `TestSignRejectsOtherNumbers` changes a number. |
 | The root is the one mainnet gives | The [season's page](https://gno.land/r/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/wrapped/v1:s1) shows the root and its mainnet block (2272192, 5,675 addresses); `wrapped root 2272192` rebuilds it from the public indexer ([Check the root](#check-the-root)). We did, on another machine, and got the same root. |
 | The recap numbers come from mainnet | The batch reads `gnoland-1` through the public [tx-indexer](https://github.com/gnolang/tx-indexer); every day on a recap's calendar links its transactions on [Gnoscan](https://gnoscan.io). |
-| Activity so far | Mainnet went live on 2026-12-14, so its album starts there. On Onyx, on 2026-12-14: one Season 1 signature and one lounge seat, from the author's personal wallet, and two demo signatures, one of them the demo video's throwaway wallet, now at the lounge bar. Any other is someone trying it. |
+| Activity so far | Mainnet, live since 2026-12-14: one Season 1 signature (block 2279234), one lounge seat and one demo signature (block 2279266), all from the author's personal wallet through the site. Onyx has the same from the author, plus the demo video's throwaway wallet at the lounge bar. Any other is someone trying it. |
 
 ## What it is
 
@@ -292,8 +292,9 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
 
 ## What has been checked
 
-- **On gnoland-1:** deploying the three packages (enabled by the chain's approval service), posting
-  the Season 1 root, handing the admin role on, and the pages that show them.
+- **On gnoland-1, with a real Adena wallet:** deploying the three packages (enabled by the chain's
+  approval service), posting the Season 1 root, handing the admin role on, then signing Season 1 and
+  the demo season and taking a lounge seat from the site, and the pages that show them.
 - **On onyx-1, with a real Adena wallet:** deploying the three packages, posting the Season 1 root,
   signing Season 1 and the demo season from the site, taking a lounge seat from the site, and the
   pages that show them.
@@ -301,7 +302,7 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
   across all nine personas, forged proofs and numbers refused, the lounge with a stranger turned away
   and a demo signer at the bar, taking signatures back from any place in the album, and the refund.
 - **From mainnet:** Season 1's root (block 2272192), rebuilt on another machine from the public indexer, is the one on chain.
-- **Not checked yet:** a full table of nine on Onyx, `Unsign` on Onyx, and the album past one page
+- **Not checked yet:** a full table of nine, `Unsign` on a public chain, and the album past one page
   there, since they need more signers than one.
 
 ## Tests
