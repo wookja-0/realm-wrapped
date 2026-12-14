@@ -16,7 +16,7 @@ with a table of nine for every Season 1 persona.
 **[Open the app](https://realmwrapped.wookjin.cloud)** ·
 **[The yearbook on gnoweb](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v3)** ·
 **[The lounge](https://onyx.testnets.gno.land/r/nym-realmwrapped001/lounge)** ·
-**Demo video (coming)** ·
+**[Demo video (1:52)](https://www.youtube.com/watch?v=CGyRH1aErYk)** ·
 [Check it on chain](#check-it-on-chain) ·
 [Security model](#security-model)
 
@@ -48,6 +48,10 @@ before it ([what was built when](#built-during-gnome-tavern)).
 - [Run it yourself](#run-it-yourself)
 
 ## From a recap to a signature
+
+[![The demo video: the recap, a real Adena signature on onyx-1, the card drawn on chain, the lounge, and the root rebuilt from mainnet](https://img.youtube.com/vi/CGyRH1aErYk/maxresdefault.jpg)](https://www.youtube.com/watch?v=CGyRH1aErYk)
+
+*[Watch the demo (1:52)](https://www.youtube.com/watch?v=CGyRH1aErYk): every transaction in it is live on onyx-1.*
 
 The first three steps need no wallet; the whole path takes a few minutes.
 
