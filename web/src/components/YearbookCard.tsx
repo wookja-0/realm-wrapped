@@ -147,9 +147,7 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
             {err && <p role="alert" className="gw-compare-err">{err}</p>}
           </form>
           <p className="gw-hint" style={{ marginTop: 12 }}>{c.ybCost}</p>
-          <p className="gw-hint">
-            {c.ybTestnet} <a className="gw-ext" style={{ margin: 0, fontSize: 13 }} href={CONFIG.YEARBOOK.FAUCET_URL} target="_blank" rel="noopener noreferrer">{c.ybFaucet}</a>
-          </p>
+          <p className="gw-hint">{c.ybNetwork}</p>
         </>
       )}
       {help && (

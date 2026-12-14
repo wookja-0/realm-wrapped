@@ -16,7 +16,7 @@ export async function GET(req: Request, { params }: RouteContext<'/api/claim/[se
   }
   // Fixture mode (dev, e2e) never reaches the chain: no card unless a test stubs this route.
   if (FIXTURES_ENABLED) return Response.json({ claim: null, signed: null } satisfies YearbookStatus);
-  // Our api is needed for the card; the chain isn't: when Onyx doesn't answer, the card still shows,
+  // Our api is needed for the card; the chain isn't: when the chain doesn't answer, the card still shows,
   // says so and holds signing until it does.
   const [claim, signed] = await Promise.allSettled([getClaim(season, address), signedPersona(season, address)]);
   if (claim.status === 'rejected') return Response.json({ error: 'unavailable' }, { status: 503 });

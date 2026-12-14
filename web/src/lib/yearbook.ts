@@ -1,9 +1,9 @@
 import { CONFIG } from './config';
 
 /**
- * The season yearbook (gno/r/wrapped/v3): a recap's owner signs it with Adena, proving the persona and
- * achievements from the batch's claim snapshot. The realm checks the proof against the root the
- * admin posted, so the signature means the chain agrees with the recap.
+ * The season yearbook (gno/r/wrapped/v3, on mainnet as wrapped/v1): a recap's owner signs it with
+ * Adena, proving the persona and achievements from the batch's claim snapshot. The realm checks the
+ * proof against the root the admin posted, so the signature means the chain agrees with the recap.
  */
 
 /** An address's entry in the claim snapshot (api: GET /v1/{season}/claim/{address}), Sign's arguments. */
