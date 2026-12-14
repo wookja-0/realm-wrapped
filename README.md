@@ -22,6 +22,11 @@ with a table of nine for every Season 1 persona.
 
 ![A recap: the season persona Realm Hopper with its pixel badge, its rank among Realm Hoppers, and the first headline cards](docs/screenshots/recap.png)
 
+![The same DeFi Pilot card twice: on the left as the site draws it, on the right as the yearbook realm draws it on chain](docs/screenshots/card-site-vs-chain.png)
+
+*The same signature's card, as the site draws it (left) and as the realm draws it on chain, in an SVG
+built in the query (right).*
+
 Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern) hackathon. The yearbook,
 its on-chain cards, the lounge, the Merkle claims and the signing flow were built during the program; the recap site existed
 before it ([what was built when](#built-during-gnome-tavern)).
@@ -47,26 +52,31 @@ The first three steps need no wallet; the whole path takes a few minutes.
 
 1. **[A shared recap](https://realmwrapped.wookjin.cloud/s1/s/eev8shll133d)**: a real Season 1 recap,
    as a share link shows it (no address in it). Press **Play your story** for the full-screen version.
-2. **[The yearbook on gnoweb](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v3)**: every
-   season's newest cards, drawn by the realm itself, the site's own trading card down to the pixel.
+2. **[The yearbook on gnoweb](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v3:s1)**: the
+   season's cards, newest first, drawn by the realm itself, and the root they're checked against.
 3. **[The lounge](https://onyx.testnets.gno.land/r/nym-realmwrapped001/lounge)**: the first table with a
    free seat, its empty seats waiting for the personas that haven't shown up.
 4. **Sign the demo season** with any [Adena](https://adena.app) address, no Season 1 activity needed:
-   1. Get test GNOT from the [faucet](https://faucet.gno.land). Signing costs about 0.4 GNOT, nearly all
+   1. Get test GNOT from the [faucet](https://faucet.gno.land). Signing costs about 0.3 GNOT, nearly all
       of it a storage deposit you get back if you take the signature back ([Costs](#costs)).
    2. On the [home page](https://realmwrapped.wookjin.cloud), scroll to **Try signing the yearbook**,
-      leave a line and press **Sign the demo with Adena**, or sign straight from the
-      [demo season's page](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v3:demo) on gnoweb.
-   3. Your card shows on the demo page, and the [lounge](https://onyx.testnets.gno.land/r/nym-realmwrapped001/lounge)
-      lets you in at the bar.
+      leave a line and press **Sign the demo with Adena**. Adena switches to Onyx for the transaction.
+   3. The card then offers the lounge: leave a line for the bar and press **Take a seat with Adena**.
+      Your card shows on the [demo season's page](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v3:demo).
 5. **With Season 1 activity**, paste your address (or **Connect Adena**) on the home page. Your recap
    ends with **Sign the Season 1 yearbook**: the same flow, with your persona, achievements and numbers
-   proven against the season's root. Then take your persona's seat in the lounge.
+   proven against the season's root, then your persona's seat in the lounge.
+
+gnoweb's own forms on these pages print `gnokey` commands; with Adena, sign and sit from the site.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/yearbook.png" alt="The Season 1 yearbook card on a recap: the persona to sign with, a line to leave, and Sign with Adena"></td>
-    <td width="50%"><img src="docs/screenshots/gnoweb.png" alt="The realm's season page on gnoweb: the season's status, its signer count, and signers per persona"></td>
+    <td width="50%"><img src="docs/screenshots/album.png" alt="Season 1 on gnoweb: the season's status and signer count, a DeFi Pilot card drawn by the realm with its line, signers per persona, and the root with the mainnet block it runs to"></td>
+    <td width="50%"><img src="docs/screenshots/lounge.png" alt="The lounge on gnoweb: table 1 with one seat taken by a DeFi Pilot card and its line, the other personas' seats drawn as dashed, faded outlines"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/yearbook.png" alt="The yearbook card on a recap after signing: signed on chain as DeFi Pilot, a link to the card, and seated at table 1 in the lounge"></td>
+    <td width="50%"><img src="docs/screenshots/demo.png" alt="The demo season on gnoweb: open to every address, a Visitor card signed at block 1,844,888 with its line"></td>
   </tr>
 </table>
 
@@ -75,12 +85,12 @@ The first three steps need no wallet; the whole path takes a few minutes.
 | What we say | Where to see it |
 |---|---|
 | The yearbook and the lounge run on Onyx | [yearbook](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v3) and [lounge](https://onyx.testnets.gno.land/r/nym-realmwrapped001/lounge) on gnoweb; their **Source** tabs are [`gno/r/wrapped/v3`](gno/r/wrapped/v3) and [`gno/r/lounge`](gno/r/lounge). |
-| They passed the chain's automated package checks | [gpas](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/nym-realmwrapped001/wrapped/v3) lists them as `passed`. |
-| The cards are drawn on chain | The images on the realm's pages are SVGs that [`p/card`](gno/p/card) builds in the query; the page has no other source. |
+| They passed the chain's automated package checks | gpas lists [the yearbook](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/nym-realmwrapped001/wrapped/v3), [the lounge](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/nym-realmwrapped001/lounge) and [the card](https://gpas.onyx.testnets.gno.land/?path=gno.land/p/nym-realmwrapped001/card/v0) as `passed`. |
+| The cards are drawn on chain | The images on the realm's pages are SVGs that [`p/card`](gno/p/card) builds in the query; the page has no other source. Set side by side with the site's card for the same signature, 98% of the pixels match. |
 | Nobody can sign with another address's recap | The realm builds the leaf from the caller's address ([`Sign`](gno/r/wrapped/v3/wrapped.gno)); `TestSignRejectsAnotherAddressesProof` replays one address's proof from another, `TestSignRejectsOtherNumbers` changes a number. |
-| The root is the one mainnet gives | `wrapped root <block>` rebuilds it from mainnet ([Check the root](#check-the-root)); two full rebuilds up to block 2170000 gave the same root over 5,505 addresses. |
+| The root is the one mainnet gives | The [season's page](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v3:s1) shows the root and its mainnet block (2269523, 5,663 addresses); `wrapped root 2269523` rebuilds it ([Check the root](#check-the-root)). Two independent rebuilds to an earlier block gave the same root. |
 | The recap numbers come from mainnet | The batch reads `gnoland-1` through the public [tx-indexer](https://github.com/gnolang/tx-indexer); every day on a recap's calendar links its transactions on [Gnoscan](https://gnoscan.io). |
-| Activity so far | The first Season 1 signature is the author's personal wallet. Every other signature is someone trying it. |
+| Activity so far | On 2026-12-14: one Season 1 signature, one demo signature and one lounge seat, all from the author's personal wallet. Any other is someone trying it. |
 
 ## What it is
 
@@ -167,22 +177,25 @@ Every call refuses coins, and only a wallet (a direct call) can sign, take back 
 
 ### Costs
 
-Measured on onyx-1 (deploys) and a local chain (the rest). Storage costs 100 ugnot a byte;
-`GNOT` = 1,000,000 ugnot.
+Measured on onyx-1 on 2026-12-11 and 12-14, except `Unsign`, measured on a local chain. Storage costs
+100 ugnot a byte; `GNOT` = 1,000,000 ugnot.
 
 | Action | Gas used | Storage | Paid |
 |---|---:|---:|---|
 | Deploy `p/card` | 183,871,528 | 192,112 bytes | 19.2 GNOT deposit |
 | Deploy `r/wrapped/v3` | 53,213,251 | 35,604 bytes | 3.6 GNOT deposit |
 | Deploy `r/lounge` | 21,243,515 | 18,405 bytes | 1.8 GNOT deposit |
-| `Sign` or `SignDemo` | about 10M | about 3,700 bytes | about 0.37 GNOT deposit, 0.01 GNOT fee |
+| `SetRoot` (Season 1) | 11,962,093 | 7,954 bytes | 0.80 GNOT deposit |
+| `Sign`, Season 1 (block 1844873) | 13,342,259 | 2,662 bytes | 0.27 GNOT deposit, 0.015 GNOT fee |
+| `SignDemo` (block 1844888) | 6,121,442 | 2,630 bytes | 0.26 GNOT deposit, 0.007 GNOT fee |
+| `Enter`, the first seat at a table (block 1845063) | 8,774,683 | 4,619 bytes | 0.46 GNOT deposit, 0.01 GNOT fee |
+| `Enter`, any other seat | about 11M | about 3,400 bytes | about 0.34 GNOT deposit |
 | `Unsign` | about 9M | | the deposit comes back (0.36 of 0.37 GNOT in our test) |
-| `Enter` the lounge | about 11M | about 3,400 bytes | about 0.34 GNOT deposit |
 | Drawing a card | about 12M | | a query: free |
 
 A signature is one object that names its neighbours in the album, rather than an entry in several
-lists, so each signer pays for a single object and the deposit is the same for the first and the
-thousandth.
+lists, so each signer pays for a single object. Later signers pay a little more than the first (about
+3,700 bytes on a local chain), as the signature before theirs learns its new neighbour.
 
 ### Check the root
 
@@ -245,6 +258,18 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
 - The admin is a single key.
 - Season 1's root is a snapshot; activity after its block counts once a new root is posted.
 - The recap is mainnet data; the yearbook is on the Onyx testnet, which may be reset.
+
+## What has been checked
+
+- **On onyx-1, with a real Adena wallet:** deploying the three packages, posting the Season 1 root,
+  signing Season 1 and the demo season from the site, taking a lounge seat from the site, and the
+  pages that show them.
+- **On a local chain (gnodev), with a Merkle tree from the batch's own claim code:** eleven signers
+  across all nine personas, forged proofs and numbers refused, the lounge with a stranger turned away
+  and a demo signer at the bar, taking signatures back from any place in the album, and the refund.
+- **From mainnet:** two independent rebuilds of the root to the same block gave the same root.
+- **Not checked yet:** a full table of nine on Onyx, `Unsign` on Onyx, and the album past one page
+  there, since they need more signers than one.
 
 ## Tests
 
@@ -334,6 +359,7 @@ the hackathon. The git history has every step.
 | 2026-12-10 | **The yearbook realm** and its namespace, **Merkle claims** from the batch, **signing with Adena** from the recap, the open **demo season**, a full redesign, Japanese, Chinese and Spanish, and a CDN |
 | 2026-12-10 | **Realm v2** (refused coins, paged signers, golden filetests), CI for the realms against gno master |
 | 2026-12-11 | **Cards drawn on chain** (`p/card`), **yearbook v3** with proven numbers and `Unsign`, **the lounge**, and `wrapped root` to check a root |
+| 2026-12-14 | Deployed to onyx-1; the Season 1 root posted; a lounge seat from the site with Adena |
 
 ## Run it yourself
 
