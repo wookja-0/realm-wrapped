@@ -89,9 +89,9 @@ gnoweb's own forms on these pages print `gnokey` commands; with Adena, sign and 
 | They passed the chain's automated package checks | gpas lists [the yearbook](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/nym-realmwrapped001/wrapped/v3), [the lounge](https://gpas.onyx.testnets.gno.land/?path=gno.land/r/nym-realmwrapped001/lounge) and [the card](https://gpas.onyx.testnets.gno.land/?path=gno.land/p/nym-realmwrapped001/card/v0) as `passed`. |
 | The cards are drawn on chain | The images on the realm's pages are SVGs that [`p/card`](gno/p/card) builds in the query; the page has no other source. Set side by side with the site's card for the same signature, 98% of the pixels match. |
 | Nobody can sign with another address's recap | The realm builds the leaf from the caller's address ([`Sign`](gno/r/wrapped/v3/wrapped.gno)); `TestSignRejectsAnotherAddressesProof` replays one address's proof from another, `TestSignRejectsOtherNumbers` changes a number. |
-| The root is the one mainnet gives | The [season's page](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v3:s1) shows the root and its mainnet block (2269523, 5,663 addresses); `wrapped root 2269523` rebuilds it ([Check the root](#check-the-root)). Two independent rebuilds to an earlier block gave the same root. |
+| The root is the one mainnet gives | The [season's page](https://onyx.testnets.gno.land/r/nym-realmwrapped001/wrapped/v3:s1) shows the root and its mainnet block (2272192, 5,675 addresses); `wrapped root 2272192` rebuilds it from the public indexer ([Check the root](#check-the-root)). We did, on another machine, and got the same root. |
 | The recap numbers come from mainnet | The batch reads `gnoland-1` through the public [tx-indexer](https://github.com/gnolang/tx-indexer); every day on a recap's calendar links its transactions on [Gnoscan](https://gnoscan.io). |
-| Activity so far | On 2026-12-14: one Season 1 signature, one demo signature and one lounge seat, all from the author's personal wallet. Any other is someone trying it. |
+| Activity so far | On 2026-12-14: one Season 1 signature and one lounge seat, from the author's personal wallet, and two demo signatures, one of them the demo video's throwaway wallet, now at the lounge bar. Any other is someone trying it. |
 
 ## What it is
 
@@ -258,6 +258,10 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
   no deposit for it comes back.
 - The admin is a single key.
 - Season 1's root is a snapshot; activity after its block counts once a new root is posted.
+- A root rebuilds the same only while the public indexer returns the same transactions. An earlier
+  root was built from a cache that an older indexer had filled with signers the public one no longer
+  returns (session-key transactions), and didn't rebuild; the site's cache was fetched again from the
+  public indexer and the root reposted.
 - The recap is mainnet data; the yearbook is on the Onyx testnet, which may be reset.
 
 ## What has been checked
@@ -268,7 +272,7 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
 - **On a local chain (gnodev), with a Merkle tree from the batch's own claim code:** eleven signers
   across all nine personas, forged proofs and numbers refused, the lounge with a stranger turned away
   and a demo signer at the bar, taking signatures back from any place in the album, and the refund.
-- **From mainnet:** two independent rebuilds of the root to the same block gave the same root.
+- **From mainnet:** Season 1's root (block 2272192), rebuilt on another machine from the public indexer, is the one on chain.
 - **Not checked yet:** a full table of nine on Onyx, `Unsign` on Onyx, and the album past one page
   there, since they need more signers than one.
 
