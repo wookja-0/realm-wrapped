@@ -22,10 +22,11 @@ with a table of nine for every Season 1 persona.
 
 ![A recap: the season persona Realm Hopper with its pixel badge, its rank among Realm Hoppers, and the first headline cards](docs/screenshots/recap.png)
 
-![The same DeFi Pilot card twice: on the left as the site draws it, on the right as the yearbook realm draws it on chain](docs/screenshots/card-site-vs-chain.png)
-
-*The same signature's card, as the site draws it (left) and as the realm draws it on chain, in an SVG
-built in the query (right).*
+<p align="center">
+  <img src="docs/screenshots/card-site-vs-chain.png" width="480" alt="The same DeFi Pilot card twice: on the left as the site draws it, on the right as the yearbook realm draws it on chain">
+  <br>
+  <sub>The same signature's card, as the site draws it (left) and as the realm draws it on chain (right).</sub>
+</p>
 
 Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern) hackathon. The yearbook,
 its on-chain cards, the lounge, the Merkle claims and the signing flow were built during the program; the recap site existed
