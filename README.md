@@ -95,7 +95,7 @@ gnoweb's own forms on these pages print `gnokey` commands; with Adena, sign and 
 | Nobody can sign with another address's recap | The realm builds the leaf from the caller's address ([`Sign`](gno/r/wrapped/v3/wrapped.gno)); `TestSignRejectsAnotherAddressesProof` replays one address's proof from another, `TestSignRejectsOtherNumbers` changes a number. |
 | The root is the one mainnet gives | The [season's page](https://gno.land/r/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/wrapped/v1:s1) shows the root and its mainnet block (2272192, 5,675 addresses); `wrapped root 2272192` rebuilds it from the public indexer ([Check the root](#check-the-root)). We did, on another machine, and got the same root. |
 | The recap numbers come from mainnet | The batch reads `gnoland-1` through the public [tx-indexer](https://github.com/gnolang/tx-indexer); every day on a recap's calendar links its transactions on [Gnoscan](https://gnoscan.io). |
-| Activity so far | On 2026-12-14: one Season 1 signature and one lounge seat, from the author's personal wallet, and two demo signatures, one of them the demo video's throwaway wallet, now at the lounge bar. Any other is someone trying it. |
+| Activity so far | Mainnet went live on 2026-12-14, so its album starts there. On Onyx, on 2026-12-14: one Season 1 signature and one lounge seat, from the author's personal wallet, and two demo signatures, one of them the demo video's throwaway wallet, now at the lounge bar. Any other is someone trying it. |
 
 ## What it is
 
@@ -221,15 +221,21 @@ its own, so it doesn't touch a running site's data.
 
 ### Mainnet (`gnoland-1`)
 
-Under the deployer's address, `g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k`, since mainnet has no name namespaces yet. The code
-is the Onyx code; [`gno/mainnet.sh`](gno/mainnet.sh) changes the package paths and nothing else, and CI
-runs the tests on that copy too.
+Under the deployer's address, `g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k`, since mainnet has no name
+namespaces yet. The code is the Onyx code; [`gno/mainnet.sh`](gno/mainnet.sh) changes the package paths
+and nothing else, and CI runs the tests on that copy too.
 
-| Package | Height | Tx | |
+| Package or call | Height | Tx | |
 |---|---:|---|---|
 | [`p/…/card/v0`](https://gno.land/p/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/card/v0) | 2274383 | `elhHd5ruWOt+JmUKkSnFd9D7PRCLHIb0J6/rdHrHAhc=` | The card |
 | [`r/…/wrapped/v1`](https://gno.land/r/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/wrapped/v1) | 2274554 | `YQlFknllL+Gg1SHq7i1c+aUHxbK/24efhiA9fcNs5nU=` | The yearbook. The site signs here. |
 | [`r/…/lounge/v1`](https://gno.land/r/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/lounge/v1) | 2274556 | `QcHwH2mwH0ZQ2QRbvUWa0QN0/v9/a7MuyAGuiQ+orhk=` | The lounge |
+| `SetRoot` (Season 1) | 2277478 | `g853NkMzbbo22ArKATZKnj0jp/fexFfr7qvwNy496J0=` | The same root as on Onyx: block 2272192, 5,675 addresses |
+| `SetAdmin` | 2277482 | `fgyP97bvO8VAzIbJx5joHf3jvMIWhNoRo4eiUdyMhxQ=` | The admin role, handed to the author's personal wallet |
+
+Mainnet enables a package an hour after its automated checks pass, and one that imports another only
+after that one is enabled. The storage deposits locked: 19.4 GNOT for the card, 4.5 for the yearbook
+(with the root) and 1.9 for the lounge.
 
 ### Onyx (`onyx-1`, the testnet)
 
@@ -275,7 +281,8 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
   its own deposit.
 - A lounge seat is kept for good: taking a signature back leaves the seat to its card's outline, and
   no deposit for it comes back.
-- The admin is a single key.
+- The admin is a single key: on mainnet, the author's personal wallet, which the deploy key handed
+  the role to with `SetAdmin`.
 - Season 1's root is a snapshot; activity after its block counts once a new root is posted.
 - A root rebuilds the same only while the public indexer returns the same transactions. An earlier
   root was built from a cache that an older indexer had filled with signers the public one no longer
@@ -285,6 +292,8 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
 
 ## What has been checked
 
+- **On gnoland-1:** deploying the three packages (enabled by the chain's approval service), posting
+  the Season 1 root, handing the admin role on, and the pages that show them.
 - **On onyx-1, with a real Adena wallet:** deploying the three packages, posting the Season 1 root,
   signing Season 1 and the demo season from the site, taking a lounge seat from the site, and the
   pages that show them.
