@@ -11,7 +11,7 @@
 set -eu
 cd "$(dirname "$0")"
 
-ADDR=g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k
+ADDR=${ADDR:-g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k} # the deployer; another address deploys its own copy
 GNO=${GNO:-gno}
 OUT=.mainnet
 
