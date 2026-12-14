@@ -3,6 +3,23 @@ import { cacheLife } from 'next/cache';
 import { CONFIG } from './config';
 import { qevalString } from './yearbook';
 
+/** The lounge table an address sits at (the lounge's TableOf), from 1; 0 at the bar or not there. */
+export async function loungeTable(address: string): Promise<number> {
+  const expr = `${CONFIG.YEARBOOK.LOUNGE_PATH}.TableOf(${JSON.stringify(address)})`;
+  const res = await fetch(CONFIG.YEARBOOK.RPC_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'abci_query', params: { path: 'vm/qeval', data: Buffer.from(expr).toString('base64') } }),
+    signal: AbortSignal.timeout(5000),
+    cache: 'no-store',
+  });
+  if (!res.ok) throw new Error(`rpc ${res.status}`);
+  const r = (await res.json())?.result?.response?.ResponseBase;
+  if (!r || r.Error) throw new Error('rpc query failed');
+  const m = /^\((\d+) int\)/.exec(Buffer.from(r.Data ?? '', 'base64').toString().trim());
+  return m ? Number(m[1]) : 0;
+}
+
 /** The persona an address signed the season's yearbook with (the realm's PersonaOf), or null. */
 export async function signedPersona(season: string, address: string): Promise<string | null> {
   const expr = `${CONFIG.YEARBOOK.REALM_PATH}.PersonaOf(${JSON.stringify(season)}, ${JSON.stringify(address)})`;

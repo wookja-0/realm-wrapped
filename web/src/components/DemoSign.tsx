@@ -3,9 +3,10 @@
 import { useId, useState, type FormEvent } from 'react';
 import { CONFIG } from '@/lib/config';
 import { adenaOutcome, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
-import { DEMO_SEASON, loungeUrl, MESSAGE_MAX, messageLength, signDemoMsg, signOutcome, yearbookUrl, type AdenaTxResponse } from '@/lib/yearbook';
+import { DEMO_SEASON, MESSAGE_MAX, messageLength, signDemoMsg, signOutcome, yearbookUrl, type AdenaTxResponse } from '@/lib/yearbook';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
+import { LoungeSeat } from './LoungeSeat';
 import { MetricIcon } from './PersonaIcon';
 import { useCopy } from './useLocale';
 import { ExtLink } from './web';
@@ -97,8 +98,8 @@ export function DemoSign() {
           <p className="gw-kicker">{c.demoSigned}</p>
           <div className="gw-yb-links">
             <ExtLink href={yearbookUrl(DEMO_SEASON, signedAs)}>{c.ybView}</ExtLink>
-            <ExtLink href={loungeUrl()}>{c.ybLoungeBar}</ExtLink>
           </div>
+          <LoungeSeat address={signedAs} seat={false} />
         </>
       ) : (
         <>

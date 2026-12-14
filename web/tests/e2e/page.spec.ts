@@ -982,6 +982,9 @@ test.describe('demo yearbook', () => {
     const tx = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; args: string[] } }[]; networkInfo: { chainId: string } } }).adenaTx);
     expect(tx.networkInfo.chainId).toBe('onyx-1');
     expect(tx.messages[0].value).toMatchObject({ func: 'SignDemo', args: ['hello from the tavern'] });
+    await demo.getByLabel('Join the lounge bar').fill('what is everyone having?');
+    await demo.getByRole('button', { name: 'Take a seat with Adena' }).click();
+    await expect(demo).toContainText("You're at the bar.");
   });
 });
 
@@ -1001,6 +1004,13 @@ test.describe('yearbook', () => {
     expect(tx.networkInfo.chainId).toBe('onyx-1');
     expect(tx.messages[0].value).toMatchObject({ func: 'Sign', caller: ADDR });
     expect(tx.messages[0].value.args).toEqual(['s1', 'realm-hopper', 'century,streak', '77,12,9,100', '7', '5052', CLAIM.proof, 'hello, season one']);
+
+    // then the lounge, from the same card
+    await card(page).getByLabel('Take your seat in the lounge').fill('first round is on me');
+    await card(page).getByRole('button', { name: 'Take a seat with Adena' }).click();
+    await expect(card(page)).toContainText("You're seated at table 1.");
+    const seat = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; pkg_path: string; args: string[] } }[] } }).adenaTx);
+    expect(seat.messages[0].value).toMatchObject({ func: 'Enter', pkg_path: 'gno.land/r/nym-realmwrapped001/lounge', args: ['first round is on me'] });
   });
 
   test('Adena never answers after the switch to Onyx: the chain shows the signature and the card follows', async ({ page }) => {
@@ -1021,11 +1031,12 @@ test.describe('yearbook', () => {
     await expect(card(page)).toContainText('Signed on chain as Realm Hopper.', { timeout: 15_000 });
   });
 
-  test('already signed: shows it, with no form', async ({ page }) => {
+  test('already signed: shows it, and the lounge instead of the form', async ({ page }) => {
     await yearbook(page, { claim: CLAIM, signed: 'realm-hopper' });
     await open(page, `/s1/${ADDR}?fixture=full`);
     await expect(card(page)).toContainText('Signed on chain as Realm Hopper.');
-    await expect(card(page).getByRole('button')).toHaveCount(0);
+    await expect(card(page).getByRole('button', { name: 'Sign with Adena' })).toHaveCount(0);
+    await expect(card(page).getByRole('button', { name: 'Take a seat with Adena' })).toBeVisible();
   });
 
   test('Adena on another account: says to switch, signs nothing', async ({ page }) => {
