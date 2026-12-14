@@ -77,6 +77,11 @@ export function yearbookUrl(season: string, address: string): string {
   return `${CONFIG.YEARBOOK.GNOWEB_URL}/${CONFIG.YEARBOOK.REALM_PATH.replace(/^gno\.land\//, '')}:${season}/${address}`;
 }
 
+/** The DoContract message for the lounge's Enter(line), from `caller`. */
+export function enterMsg(caller: string, line: string) {
+  return { type: '/vm.m_call', value: { caller, send: '', pkg_path: CONFIG.YEARBOOK.LOUNGE_PATH, func: 'Enter', args: [line] } };
+}
+
 /** gnoweb's page for the lounge, where an address that signed takes its seat. */
 export const loungeUrl = () => `${CONFIG.YEARBOOK.GNOWEB_URL}/${CONFIG.YEARBOOK.LOUNGE_PATH.replace(/^gno\.land\//, '')}`;
 

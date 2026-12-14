@@ -252,7 +252,7 @@ export const es: Copy = {
   ybPublic: 'Tu firma y tu línea son públicas. Puedes retirarlas, aunque el historial de la cadena guarda rastro.',
   ybTestnet: 'Se firma en la testnet de gno.land (Onyx): la comisión se paga en GNOT de prueba.', ybFaucet: 'Conseguir GNOT de prueba',
   ybCost: 'Unos 0.4 GNOT de prueba: una comisión de unos 0.01 y un depósito de almacenamiento que recuperas si retiras tu firma.',
-  ybSigned: (persona) => `Firmado on-chain como ${persona}.`, ybView: 'Ver tu tarjeta on-chain', ybLounge: 'Toma tu asiento en el salón', ybLoungeBar: 'Únete a la barra del salón',
+  ybSigned: (persona) => `Firmado on-chain como ${persona}.`, ybView: 'Ver tu tarjeta on-chain', ybLounge: 'Toma tu asiento en el salón', ybLoungeBar: 'Únete a la barra del salón', loungeEnter: 'Siéntate con Adena', loungePlaceholder: 'Una línea para la mesa', loungeCost: 'Unos 0.35 GNOT de prueba, un depósito de almacenamiento por tu asiento.', loungeView: 'Ver el salón', loungeSeated: (n) => `Estás sentado en la mesa ${n}.`, loungeAtBar: 'Estás en la barra.',
   ybErrAccount: (a) => `Adena está en ${a}. Cambia en Adena a la dirección de este resumen para firmarlo.`,
   ybErrCancel: 'Se canceló la firma.', ybErrLocked: 'Adena está bloqueada. Desbloquéala e inténtalo de nuevo.',
   ybErrNotOnChain: 'Los datos de esta temporada todavía no están on-chain. Inténtalo más tarde.',

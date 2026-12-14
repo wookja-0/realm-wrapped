@@ -200,7 +200,7 @@ export const ja: Copy = {
   ybPublic: '署名と一行は公開されます。あとから取り消せますが、チェーンの履歴には残ります。',
   ybTestnet: 'gno.landテストネット（Onyx）で署名します。手数料はテスト用GNOTで支払います。', ybFaucet: 'テスト用GNOTを入手',
   ybCost: '約0.4テスト用GNOTがかかります。手数料は0.01ほどで、残りは署名を取り消すと戻ってくる保存デポジットです。',
-  ybSigned: (persona) => `${persona}としてチェーンに署名しました。`, ybView: 'チェーン上の自分のカードを見る', ybLounge: 'ラウンジの席に着く', ybLoungeBar: 'ラウンジのバーに寄る',
+  ybSigned: (persona) => `${persona}としてチェーンに署名しました。`, ybView: 'チェーン上の自分のカードを見る', ybLounge: 'ラウンジの席に着く', ybLoungeBar: 'ラウンジのバーに寄る', loungeEnter: 'Adenaで席に着く', loungePlaceholder: 'テーブルに残す一行', loungeCost: '席の保存デポジットとして約0.35テスト用GNOTがかかります。', loungeView: 'ラウンジを見る', loungeSeated: (n) => `${n}番テーブルに着きました。`, loungeAtBar: 'バーに入りました。',
   ybErrAccount: (a) => `Adenaのアカウントが${a}になっています。Adenaでこの振り返りのアドレスに切り替えてから署名してください。`,
   ybErrCancel: '署名がキャンセルされました。', ybErrLocked: 'Adenaがロックされています。ロックを解除してもう一度お試しください。',
   ybErrNotOnChain: '今シーズンのデータはまだチェーンに載っていません。しばらくしてからもう一度お試しください。',
