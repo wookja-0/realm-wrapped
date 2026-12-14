@@ -410,20 +410,26 @@ Open http://localhost:3000. The first start fetches the whole season from the in
 queries, a few minutes, ~20 MB); after that only new blocks. Back up `data/share-ids.json`: share links
 depend on it.
 
-To deploy your own yearbook, build a claim snapshot and post its root (deploy `gno/p/card` first, under
-your namespace, and change the import paths to match, as [`gno/mainnet.sh`](gno/mainnet.sh) does):
+To deploy your own yearbook, build a claim snapshot, deploy the three packages under your namespace and
+post the root. [`gno/mainnet.sh`](gno/mainnet.sh) writes the packages with their paths changed to an
+address's namespace and tests them; deploy the card first, then the yearbook,
+then the lounge. On mainnet each package is enabled an hour after its checks pass.
 
 ```sh
 docker compose stop ingest && docker compose run --rm batch claim   # data/out/s1/claim/root.json
 docker compose start ingest
-gnokey maketx addpkg -pkgdir ./gno/r/wrapped/v3 -pkgpath gno.land/r/<namespace>/wrapped/v3 \
-  -gas-fee 1000000ugnot -gas-wanted 100000000 -broadcast -chainid onyx-1 \
-  -remote https://rpc.onyx.testnets.gno.land:443 <key>
-gnokey maketx call -pkgpath gno.land/r/<namespace>/wrapped/v3 -func SetRoot \
+(cd gno && ADDR=<addr> ./mainnet.sh)                                # gno/.mainnet/{p/card,r/wrapped,r/lounge}
+gnokey maketx addpkg -pkgdir ./gno/.mainnet/p/card -pkgpath gno.land/p/<addr>/card/v0 \
+  -gas-fee 1000000ugnot -gas-wanted 400000000 -broadcast -chainid gnoland-1 \
+  -remote https://rpc.gno.land:443 <key>
+# the same for r/wrapped (gno.land/r/<addr>/wrapped/v1) and r/lounge (gno.land/r/<addr>/lounge/v1)
+gnokey maketx call -pkgpath gno.land/r/<addr>/wrapped/v1 -func SetRoot \
   -args s1 -args <root> -args <date> -args <block> -args <shares> -args false \
-  -gas-fee 1000000ugnot -gas-wanted 10000000 -broadcast -chainid onyx-1 \
-  -remote https://rpc.onyx.testnets.gno.land:443 <key>
+  -gas-fee 1000000ugnot -gas-wanted 30000000 -broadcast -chainid gnoland-1 \
+  -remote https://rpc.gno.land:443 <key>
 ```
+
+On Onyx, use `-chainid onyx-1 -remote https://rpc.onyx.testnets.gno.land:443`.
 
 Then point the site at it with `NEXT_PUBLIC_YEARBOOK_REALM_PATH`.
 
