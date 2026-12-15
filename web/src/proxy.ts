@@ -21,6 +21,19 @@ function classify(path: string): { kind: string; address?: string } {
   return { kind: 'other' };
 }
 
+// A link's own tag for where it was posted (`/?via=discord`), for when the click brings no
+// referrer: Discord's apps and X's in-app browser send none, so those visits looked direct.
+const VIA: Record<string, string> = { x: 'x.com', discord: 'discord.com' };
+
+/** Where a page view came from, as a hostname for the api: another site's referrer, else the link's tag. */
+export function sourceRef(referer: string | null, host: string, via: string | null): string {
+  try {
+    const r = new URL(referer ?? '');
+    if (r.host !== host) return r.hostname; // moving around the site isn't a source
+  } catch {}
+  return VIA[via?.toLowerCase() ?? ''] ?? '';
+}
+
 export function proxy(req: NextRequest, event: NextFetchEvent) {
   const h = req.headers;
   // a page someone opened or navigated to, not a prefetch of a link they might follow
@@ -28,11 +41,7 @@ export function proxy(req: NextRequest, event: NextFetchEvent) {
   if (!page || h.has('next-router-prefetch') || h.get('purpose') === 'prefetch' || req.method !== 'GET') return;
   if (process.env.WRAPPED_FIXTURES === '1') return; // dev and e2e runs on fixtures count nothing
 
-  let ref = '';
-  try {
-    const r = new URL(h.get('referer') ?? '');
-    if (r.host !== req.nextUrl.host) ref = r.hostname; // moving around the site isn't a source
-  } catch {}
+  const ref = sourceRef(h.get('referer'), req.nextUrl.host, req.nextUrl.searchParams.get('via'));
   // on a client-side navigation the referrer is this site, so a first page's source stays its own
   event.waitUntil(
     fetch(`${API_URL}/internal/hit`, {
