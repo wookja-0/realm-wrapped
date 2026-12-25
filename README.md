@@ -2,6 +2,7 @@
 
 [![CI](https://github.com/wookja-0/realm-wrapped/actions/workflows/release.yml/badge.svg?branch=main)](https://github.com/wookja-0/realm-wrapped/actions/workflows/release.yml)
 [![gnoland-1: live](https://img.shields.io/badge/gnoland--1-live-2EA043.svg)](https://gno.land/r/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/wrapped/v1)
+[![Gnome Tavern: Builder Award](https://img.shields.io/badge/Gnome%20Tavern-Builder%20Award-F2A93B.svg)](https://dorahacks.io/hackathon/gnome-tavern/winner)
 [![realm tests: 33 unit · 3 golden](https://img.shields.io/badge/realm%20tests-33%20unit%20%C2%B7%203%20golden-6E56F0.svg)](#tests)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
@@ -28,9 +29,11 @@ with a table of nine for every Season 1 persona.
   <sub>The same signature's card, as the site draws it (left) and as the realm draws it on chain (right).</sub>
 </p>
 
-Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern) hackathon. The yearbook,
-its on-chain cards, the lounge, the Merkle claims and the signing flow were built during the program; the recap site existed
-before it ([what was built when](#built-during-gnome-tavern)).
+Built for the [Gnome Tavern](https://dorahacks.io/hackathon/gnome-tavern) hackathon, where it won a
+[Builder Award](https://dorahacks.io/hackathon/gnome-tavern/winner), one of 16 winners among
+972 builds. The yearbook, its on-chain cards, the lounge, the Merkle claims and the signing flow were
+built during the program; the recap site existed before it
+([what was built when](#built-during-gnome-tavern)).
 
 ## Contents
 
@@ -183,21 +186,21 @@ Every call refuses coins, and only a wallet (a direct call) can sign, take back 
 
 ### Costs
 
-Measured on onyx-1, which runs mainnet's code at mainnet's prices, on 2026-12-11 and 12-14, except
-`Unsign`, measured on a local chain. Storage costs 100 ugnot a byte on both; `GNOT` = 1,000,000 ugnot.
+Measured on gnoland-1 on 2026-12-14, except the rows marked local, measured on a local chain. Storage
+costs 100 ugnot a byte; `GNOT` = 1,000,000 ugnot.
 
 | Action | Gas used | Storage | Paid |
 |---|---:|---:|---|
-| Deploy `p/card` | 183,871,528 | 192,112 bytes | 19.2 GNOT deposit |
-| Deploy `r/wrapped/v3` | 53,213,251 | 35,604 bytes | 3.6 GNOT deposit |
-| Deploy `r/lounge` | 21,243,515 | 18,405 bytes | 1.8 GNOT deposit |
-| `SetRoot` (Season 1) | 11,962,093 | 7,954 bytes | 0.80 GNOT deposit |
-| `Sign`, Season 1 (block 1844873) | 13,342,259 | 2,662 bytes | 0.27 GNOT deposit, 0.015 GNOT fee |
-| `SignDemo` (block 1844888) | 6,121,442 | 2,630 bytes | 0.26 GNOT deposit, 0.007 GNOT fee |
-| `Enter`, the first seat at a table (block 1845063) | 8,774,683 | 4,619 bytes | 0.46 GNOT deposit, 0.01 GNOT fee |
-| `Enter`, any other seat | about 11M | about 3,400 bytes | about 0.34 GNOT deposit |
-| `Unsign` | about 9M | | the deposit comes back (0.36 of 0.37 GNOT in our test) |
-| Drawing a card | about 12M | | a query: free |
+| Deploy `p/card` | 180,265,938 | 193,750 bytes | 19.4 GNOT deposit |
+| Deploy the yearbook | 49,796,434 | 37,227 bytes | 3.7 GNOT deposit |
+| Deploy the lounge | 17,861,258 | 19,428 bytes | 1.9 GNOT deposit |
+| `SetRoot` (Season 1) | 12,039,514 | 7,996 bytes | 0.80 GNOT deposit |
+| `Sign`, Season 1 (block 2279234) | 13,423,804 | 2,704 bytes | 0.270 GNOT deposit, 0.015 GNOT fee |
+| `SignDemo` (block 2279266) | 6,180,011 | 2,664 bytes | 0.266 GNOT deposit, 0.007 GNOT fee |
+| `Enter`, the first seat at a table (block 2279238) | 8,800,537 | 4,702 bytes | 0.470 GNOT deposit, 0.010 GNOT fee |
+| `Enter`, any other seat (local) | about 11M | about 3,400 bytes | about 0.34 GNOT deposit |
+| `Unsign` (local) | about 9M | | the deposit comes back (0.36 of 0.37 GNOT in our test) |
+| Drawing a card (local) | about 12M | | a query: free |
 
 A signature is one object that names its neighbours in the album, rather than an entry in several
 lists, so each signer pays for a single object. Later signers pay a little more than the first (about
@@ -314,7 +317,7 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
 | Lounge | 7: tables of nine, the bar, strangers turned away, the host |
 | batch (Go) | 25, including the Merkle tree against the realm's test vectors |
 | api (Go) | 9 |
-| web | 127 Vitest and 98 Playwright end-to-end tests, including signing with a stubbed Adena, a chain that doesn't answer, and a phone-sized layout |
+| web | 130 Vitest and 98 Playwright end-to-end tests, including signing with a stubbed Adena, a chain that doesn't answer, and a phone-sized layout |
 
 CI runs all of it on every pull request, the realms against gno master. The whole flow also ran on a
 local chain: posting a root from the batch's own claim snapshot, signing, refused forgeries, the
@@ -395,6 +398,7 @@ the hackathon. The git history has every step.
 | 2026-12-11 | **Cards drawn on chain** (`p/card`), **yearbook v3** with proven numbers and `Unsign`, **the lounge**, and `wrapped root` to check a root |
 | 2026-12-14 | Deployed to onyx-1; the Season 1 root posted; a lounge seat from the site with Adena |
 | 2026-12-14 | **Deployed to mainnet** (`gnoland-1`): the same three packages, the Season 1 root, and the site signing there |
+| 2026-12-22 | Won a [Builder Award](https://dorahacks.io/hackathon/gnome-tavern/winner) |
 
 ## Run it yourself
 
