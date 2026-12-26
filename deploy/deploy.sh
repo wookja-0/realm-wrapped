@@ -22,6 +22,7 @@ healthy() {
 }
 
 echo "deploying ${sha} (previous: ${prev:-none})"
+install -d -m 700 -o 65532 -g 65532 /run/gno-wrapped # gone after a reboot; the api writes there as uid 65532
 compose "$sha" pull -q --ignore-pull-failures # images loaded by hand (docker load) are used as they are
 compose "$sha" up -d --remove-orphans
 

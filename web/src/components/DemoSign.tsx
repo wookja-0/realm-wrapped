@@ -4,6 +4,7 @@ import { useId, useState, type FormEvent } from 'react';
 import { CONFIG } from '@/lib/config';
 import { adenaOutcome, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
 import { DEMO_SEASON, MESSAGE_MAX, messageLength, signDemoMsg, signOutcome, yearbookUrl, type AdenaTxResponse } from '@/lib/yearbook';
+import { ending, track, type SignStep } from '@/lib/track';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
 import { LoungeSeat } from './LoungeSeat';
@@ -56,17 +57,21 @@ export function DemoSign() {
     e.preventDefault();
     if (busy || tooLong) return;
     setErr('');
+    const count = (step: SignStep) => track(`demo-${step}`);
+    count('try');
     const adena = (window as unknown as { adena?: AdenaProvider }).adena;
     const env = walletEnv(navigator.userAgent, (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile);
-    if (!adena) return setHelp({ kind: env === 'unsupported' ? 'unsupported' : 'install', env });
+    if (!adena) { count('wallet'); return setHelp({ kind: env === 'unsupported' ? 'unsupported' : 'install', env }); }
     const fail = { locked: c.ybErrLocked, rejected: c.ybErrCancel, failed: c.ybErrFailed } as const;
     setBusy(true);
     try {
       const est = adenaOutcome(await adena.AddEstablish('Realm Wrapped'));
+      if (est !== 'connected') count(ending(est));
       if (est === 'no-account') return setHelp({ kind: 'no-account', env });
       if (est !== 'connected') return setErr(fail[est]);
       const acc = await adena.GetAccount();
       const got = adenaOutcome(acc);
+      if (got !== 'connected') count(ending(got));
       if (got === 'no-account') return setHelp({ kind: 'no-account', env });
       if (got !== 'connected') return setErr(fail[got]);
       const address = acc.data?.address?.toLowerCase() ?? '';
@@ -78,11 +83,13 @@ export function DemoSign() {
       const stop = { done: false };
       const first = await Promise.race([sent.then((r) => ({ r })), signedDemo(address, stop).then(() => ({ onChain: true }))]);
       stop.done = true;
+      count('onChain' in first ? 'ok' : ending(signOutcome(first.r)));
       if ('onChain' in first) return setSignedAs(address);
       const out = signOutcome(first.r);
       if (out === 'signed') setSignedAs(address);
       else setErr({ rejected: c.ybErrCancel, locked: c.ybErrLocked, 'not-on-chain': c.ybErrFailed, 'no-funds': c.ybErrFunds, 'chain-down': c.ybErrChainDown, failed: c.ybErrFailed }[out]);
     } catch (e) {
+      count('fail');
       setErr(signOutcome({ message: e instanceof Error ? e.message : String(e) }) === 'chain-down' ? c.ybErrChainDown : c.ybErrFailed);
     } finally {
       setBusy(false);

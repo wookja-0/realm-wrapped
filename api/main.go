@@ -28,6 +28,7 @@ func main() {
 	addr, dir := env("LISTEN_ADDR", ":8080"), env("DATA_DIR", "../data/out")
 	st, counts := newStore(dir), newStats(os.Getenv("STATS_FILE"))
 	counts.country = countryLookup(os.Getenv("GEOIP_DB"))
+	counts.take(os.Getenv("HANDOFF_FILE"))
 	mux := http.NewServeMux()
 	mux.Handle("/", newHandler(st))
 	counts.routes(mux, st)
@@ -54,10 +55,11 @@ func main() {
 	}()
 	<-ctx.Done()
 	slog.Info("shutting down")
-	defer counts.flush()
 	shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
 	_ = srv.Shutdown(shutdown)
+	counts.flush()
+	counts.leave(os.Getenv("HANDOFF_FILE"))
 }
 
 func env(k, def string) string {

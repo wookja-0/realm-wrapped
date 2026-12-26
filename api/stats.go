@@ -17,11 +17,14 @@ import (
 
 // Visit counting. Only per-day totals are kept: who visited is reduced to a hash salted with a
 // random value that lives in memory for one day, so a visitor is counted once a day and can't be
-// recognized the next day or from the file. No IP, user agent or address is stored. A restart
-// mid-day starts a new salt, so that day may count a returning visitor twice.
+// recognized the next day or from the file. No IP, user agent or address is stored. A deploy hands
+// the salt and the hashes to the next process in memory (handoff.go), so nobody counts twice; after
+// a crash the day starts a new salt, and may count a returning visitor again.
+//
+// Days are Korean dates (midnight in Seoul), the operator's day; before 2026-12-27 they were UTC dates.
 //
 //	POST /internal/hit     a page view, from the web's proxy
-//	POST /internal/event   a button press (share, save, Adena), from the web's /api/e
+//	POST /internal/event   a button press (share, save, Adena) or a signing step, from the web's /api/e
 //
 // Caddy proxies only the web, so /internal is reachable only inside the Docker network. The totals,
 // with the last 24 hours of api traffic, are written to STATS_FILE (statsView) every 30 seconds.
@@ -29,18 +32,31 @@ import (
 // Page kinds, sources and events the counter accepts; anything else is dropped.
 var (
 	pageKinds = []string{"home", "recap", "share", "wallets", "personas", "season", "privacy", "compare", "other"}
-	eventKeys = []string{"card", "image", "x", "discord", "copy", "adena", "story"}
+	eventKeys = signEvents([]string{"card", "image", "x", "discord", "copy", "adena", "story"})
+	langKeys  = []string{"en", "ko", "ja", "zh", "es"} // the site's languages; any other counts as "other"
+	kst       = time.FixedZone("KST", 9*60*60)
 	botRE     = regexp.MustCompile(`(?i)bot|crawl|spider|slurp|preview|facebookexternalhit|embedly|curl|wget|python|go-http|headless|lighthouse`)
 	mobileRE  = regexp.MustCompile(`(?i)mobi|android|iphone|ipad`)
 )
 
-// statDay is one day's totals (UTC), as stored and as served.
+// signEvents adds the steps of each signing flow (web/src/lib/track.ts): a try, then how it ended.
+// A try with no ending was left open: the page closed while Adena waited.
+func signEvents(keys []string) []string {
+	for _, flow := range []string{"sign", "demo", "seat"} {
+		for _, step := range []string{"try", "ok", "cancel", "wallet", "funds", "fail"} {
+			keys = append(keys, flow+"-"+step)
+		}
+	}
+	return keys
+}
+
+// statDay is one day's totals, as stored and as served.
 type statDay struct {
 	Views        map[string]int `json:"views"`        // page views by kind
 	Visitors     int            `json:"visitors"`     // distinct visitors
 	Sources      map[string]int `json:"sources"`      // visitors by how the day's first page was reached
 	Devices      map[string]int `json:"devices"`      // visitors: mobile, desktop
-	Langs        map[string]int `json:"langs"`        // visitors: en, ko (browser language)
+	Langs        map[string]int `json:"langs"`        // visitors by browser language (langKeys, "other")
 	Countries    map[string]int `json:"countries"`    // visitors by ISO country code ("ZZ": unknown)
 	Lookups      int            `json:"lookups"`      // recap page views
 	EmptyLookups int            `json:"emptyLookups"` // ...of an address with no recap
@@ -65,7 +81,7 @@ type stats struct {
 	days     map[string]*statDay
 	hours    []*statHour // the last 24, oldest first
 	dirty    bool
-	day      string // the UTC date the salt and the sets below belong to
+	day      string // the Korean date the salt and the sets below belong to
 	salt     [32]byte
 	seen     map[[16]byte]bool
 	lookedUp map[[16]byte]bool
@@ -97,9 +113,9 @@ func newStats(file string) *stats {
 	return s
 }
 
-// today rotates the salt and the visitor sets at midnight UTC. Caller holds mu.
+// today rotates the salt and the visitor sets at midnight in Korea. Caller holds mu.
 func (s *stats) today() *statDay {
-	d := s.now().Format(time.DateOnly)
+	d := s.now().In(kst).Format(time.DateOnly)
 	if d != s.day {
 		s.day = d
 		_, _ = rand.Read(s.salt[:])
@@ -152,7 +168,7 @@ func (s *stats) hit(h hit, hasRecap func(string) bool) {
 		d.Visitors++
 		d.Sources[source(h.Kind, h.Ref)]++
 		d.Devices[map[bool]string{true: "mobile", false: "desktop"}[mobileRE.MatchString(h.UA)]]++
-		d.Langs[map[bool]string{true: "ko", false: "en"}[strings.HasPrefix(strings.ToLower(strings.TrimSpace(h.Lang)), "ko")]]++
+		d.Langs[lang(h.Lang)]++
 		cc := s.country(h.IP)
 		if cc == "" {
 			cc = "ZZ"
@@ -172,18 +188,49 @@ func (s *stats) hit(h hit, hasRecap func(string) bool) {
 	s.dirty = true
 }
 
-// source: a share link counts as the share loop whatever led to it; otherwise the referrer.
+// lang is the first language of an Accept-Language header, as one of langKeys or "other".
+func lang(accept string) string {
+	first, _, _ := strings.Cut(accept, ",")
+	first, _, _ = strings.Cut(first, ";")
+	first, _, _ = strings.Cut(strings.ToLower(strings.TrimSpace(first)), "-")
+	if slices.Contains(langKeys, first) {
+		return first
+	}
+	return "other"
+}
+
+// sites names the source a referring host belongs to: the domain itself or a subdomain of it.
+var sites = map[string]string{
+	"x.com": "x", "t.co": "x", "twitter.com": "x",
+	"discord.com": "discord", "discordapp.com": "discord",
+	"t.me": "telegram", "telegram.org": "telegram",
+	"dorahacks.io": "dorahacks", "github.com": "github",
+	"gno.land": "gnoland", "gnoscan.io": "gnoland", "gnoswap.io": "gnoland", "adena.app": "gnoland",
+	"bing.com": "search", "duckduckgo.com": "search", "naver.com": "search", "daum.net": "search",
+	"yahoo.com": "search", "baidu.com": "search", "ecosia.org": "search",
+}
+
+// google.com and its country domains (google.co.kr), but not docs.google.com or mail.google.com
+var googleRE = regexp.MustCompile(`^(www\.)?google\.[a-z.]+$`)
+
+// source: a share link counts as the share loop whatever led to it; otherwise the referring site,
+// "other" for one not in sites, and "direct" when there is none.
 func source(kind, ref string) string {
 	ref = strings.ToLower(ref)
 	switch {
 	case kind == "share":
 		return "share"
-	case ref == "x.com" || ref == "t.co" || strings.HasSuffix(ref, "twitter.com"):
-		return "x"
-	case strings.HasSuffix(ref, "discord.com") || strings.HasSuffix(ref, "discordapp.com"):
-		return "discord"
+	case ref == "":
+		return "direct"
+	case googleRE.MatchString(ref):
+		return "search"
 	}
-	return "direct"
+	for host := ref; host != ""; _, host, _ = strings.Cut(host, ".") {
+		if name := sites[host]; name != "" {
+			return name
+		}
+	}
+	return "other"
 }
 
 func (s *stats) event(name string) {

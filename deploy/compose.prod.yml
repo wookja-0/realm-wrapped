@@ -40,10 +40,12 @@ services:
     environment:
       DATA_DIR: /data/out
       STATS_FILE: /data/stats/stats.json # per-day visit totals (api/stats.go)
+      HANDOFF_FILE: /handoff/visitors.json # the day's visitor hashes, across a deploy (api/handoff.go)
       GIT_SHA: ${IMAGE_TAG:-}
     volumes:
       - ../data/out:/data/out:ro
       - ../data/stats:/data/stats
+      - /run/gno-wrapped:/handoff # /run is a tmpfs: memory, not a disk (deploy.sh makes the directory)
     mem_limit: 256m
     restart: unless-stopped
     logging: *logging

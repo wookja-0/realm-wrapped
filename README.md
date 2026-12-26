@@ -316,8 +316,8 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
 | Card package | 4: every persona's card is safe in markdown, every character it sets has an outline |
 | Lounge | 7: tables of nine, the bar, strangers turned away, the host |
 | batch (Go) | 25, including the Merkle tree against the realm's test vectors |
-| api (Go) | 9 |
-| web | 130 Vitest and 98 Playwright end-to-end tests, including signing with a stubbed Adena, a chain that doesn't answer, and a phone-sized layout |
+| api (Go) | 13 |
+| web | 132 Vitest and 98 Playwright end-to-end tests, including signing with a stubbed Adena, a chain that doesn't answer, and a phone-sized layout |
 
 CI runs all of it on every pull request, the realms against gno master. The whole flow also ran on a
 local chain: posting a root from the batch's own claim snapshot, signing, refused forgeries, the
@@ -483,6 +483,7 @@ from the cache), `verify` (check the cache against the chain) and `claim` (a yea
 | `DATA_DIR` | `../data/out` | batch output |
 | `LISTEN_ADDR` | `:8080` | |
 | `STATS_FILE` | (memory only) | where the per-day visit totals are saved |
+| `HANDOFF_FILE` | (none) | where a stopping api leaves the day's visitor hashes for the next one; must be on a tmpfs |
 | `GEOIP_DB` | (no countries) | country database in MaxMind format; the image ships DB-IP's IP to Country Lite |
 
 Endpoints: `GET /v1/{season}/{address}`, `/v1/{season}/share/{id}`, `/v1/{season}/personas`,
