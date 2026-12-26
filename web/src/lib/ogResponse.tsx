@@ -39,7 +39,9 @@ export async function ogResponse(d: WrappedData | null, req: Request): Promise<R
   } else {
     const tooMany = limited(req, limits.og);
     if (tooMany) return tooMany;
-    png = await new ImageResponse(<ShareCardOG d={d!} />, { width: 1200, height: 630, fonts: await loadFonts() }).arrayBuffer();
+    // sharp, not the default resvg: resvg blocks the event loop while it draws (about 13 s for this card),
+    // so every other request waits. Next.js advises against sharp for user-supplied images; the card has none.
+    png = await new ImageResponse(<ShareCardOG d={d!} />, { width: 1200, height: 630, renderer: 'sharp', fonts: await loadFonts() }).arrayBuffer();
     if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value!);
   }
   cache.set(key, png);
