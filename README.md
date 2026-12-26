@@ -317,7 +317,7 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
 | Lounge | 7: tables of nine, the bar, strangers turned away, the host |
 | batch (Go) | 25, including the Merkle tree against the realm's test vectors |
 | api (Go) | 13 |
-| web | 132 Vitest and 98 Playwright end-to-end tests, including signing with a stubbed Adena, a chain that doesn't answer, and a phone-sized layout |
+| web | 133 Vitest and 98 Playwright end-to-end tests, including signing with a stubbed Adena, a chain that doesn't answer, and a phone-sized layout |
 
 CI runs all of it on every pull request, the realms against gno master. The whole flow also ran on a
 local chain: posting a root from the batch's own claim snapshot, signing, refused forgeries, the

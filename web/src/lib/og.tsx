@@ -1,5 +1,5 @@
 import type { ReactElement } from 'react';
-import { achievementIcon, logoArt, personaBadge, type Art } from './art';
+import { achievementIcon, artPaths, logoArt, personaBadge, type Art } from './art';
 import { achievementsOfText, earnedIds, fmt, OG_ACH_MAX, ogPersonaSize, ogRankCard, ogValueSize, plural, type WrappedData } from './wrapped';
 
 const INK = '#0B1020', INK_2 = '#363D54', LINE = '#E6E4F0', VIOLET = '#6E56F0';
@@ -73,15 +73,11 @@ export function ShareCardOG({ d }: { d: WrappedData }): ReactElement {
   );
 }
 
-/** Pixel art as rows of divs: Satori draws neither grid nor SVG data images reliably. */
+/** Pixel art as an SVG with a path per color. A div per pixel took 95% of the card's drawing time. */
 function Grid({ art, style }: { art: Art; style?: React.CSSProperties }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', ...style }}>
-      {art.rows.map((row, ri) => (
-        <div key={ri} style={{ display: 'flex' }}>
-          {row.map((bg, ci) => <div key={ci} style={{ display: 'flex', width: art.p, height: art.p, background: bg }} />)}
-        </div>
-      ))}
-    </div>
+    <svg width={art.cols * art.p} height={art.rows.length * art.p} viewBox={`0 0 ${art.cols} ${art.rows.length}`} shapeRendering="crispEdges" style={style}>
+      {artPaths(art).map(({ fill, d }) => <path key={fill} fill={fill} d={d} />)}
+    </svg>
   );
 }
