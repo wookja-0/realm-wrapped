@@ -13,6 +13,21 @@ export function pix(rows: string[], pal: Record<string, string>, p: number): Art
   return { cols: rows[0].length, p, rows: rows.map((r) => [...r].map((ch) => pal[ch] ?? 'transparent')) };
 }
 
+/** A bitmap as one SVG path per color, in pixel units: each run of a row is a 1px-high rectangle. */
+export function artPaths(art: Art): { fill: string; d: string }[] {
+  const paths = new Map<string, string>();
+  art.rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; ) {
+      const fill = row[x];
+      let n = 1;
+      while (row[x + n] === fill) n++;
+      if (fill !== 'transparent') paths.set(fill, `${paths.get(fill) ?? ''}M${x} ${y}h${n}v1h-${n}z`);
+      x += n;
+    }
+  });
+  return [...paths].map(([fill, d]) => ({ fill, d }));
+}
+
 /** Pieces of pixel art, each at (x, y), as one SVG data URL w x h: one image instead of a div per pixel. */
 export function artSvg(arts: { art: Art; x: number; y: number }[], w: number, h: number): string {
   const rects = arts.flatMap(({ art, x, y }) => art.rows.flatMap((row, j) => row.flatMap((fill, i) => (fill === 'transparent' ? [] : [`<rect x="${x + i * art.p}" y="${y + j * art.p}" width="${art.p}" height="${art.p}" fill="${fill}"/>`]))));

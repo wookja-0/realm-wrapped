@@ -3,7 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createLimiter } from '../src/lib/limiter';
 import { cardVm } from '../src/lib/summary';
-import { achievementIconRows, PERSONA_COLORS, PERSONA_IDS, personaBadge, personaBadgeRows, personaColors, personaSymbolRows } from '../src/lib/art';
+import { achievementIcon, achievementIconRows, artPaths, logoArt, PERSONA_COLORS, PERSONA_IDS, personaBadge, personaBadgeRows, personaColors, personaSymbolRows } from '../src/lib/art';
 import {
   ACHIEVEMENT_ORDER, arrivalText, CAL_COLORS, calendarDays, calendarMonths, builderHeadline, calendarWeeks, storyIds, compareRows, defiLines, governanceLines, realmUseText, successRate, successText, topPairText, countdownText, parseShareId, dayLevel, daysLeft, dayText, dayTxAction, daySeries, peakIndex, seasonDays, visitDiff, visitSnapshot, weekLevel, weekText, builderCards, fmtGas, timeline, gnoscanAccount, gnoscanRealm, gnoscanTx, personaRankText, personaRuleText, personaWhy, rankTopPct, shareLink, sharePost, X_MAX, xLength, fuelLine, gasPerTx, isEmpty, ogRankCard, realmShortName,
   slideIds, summaryRank, truncMid, validate, weekRange, type WrappedData,
@@ -616,5 +616,24 @@ describe('rarity and the trading card', () => {
     expect(vm.rankNote).toBe('Top 6% of Realm Hoppers');
     expect([vm.seasonCode, vm.rarity]).toEqual(['S1', 'epic']); // Realm Hopper: 4.5% of addresses
     expect(vm.achievements.map((a) => `${a.id}:${a.rarity}`)).toEqual(['early:common', 'pioneer:epic', 'streak:common', 'triple-threat:epic']);
+  });
+});
+
+describe('artPaths', () => {
+  it('covers every colored pixel once, in its color, and leaves the gaps', () => {
+    for (const art of [...PERSONA_IDS.map((id) => personaBadge(id, 12)), logoArt(2), achievementIcon('pioneer', 4)]) {
+      const drawn = art.rows.map((r) => r.map(() => 'transparent'));
+      const paths = artPaths(art);
+      for (const { fill, d } of paths) {
+        for (const [, x, y, n] of d.matchAll(/M(\d+) (\d+)h(\d+)v1h-\3z/g)) {
+          for (let i = +x; i < +x + +n; i++) {
+            expect(drawn[+y][i]).toBe('transparent');
+            drawn[+y][i] = fill;
+          }
+        }
+      }
+      expect(drawn).toEqual(art.rows);
+      expect(paths.length).toBe(new Set(art.rows.flat().filter((c) => c !== 'transparent')).size);
+    }
   });
 });
