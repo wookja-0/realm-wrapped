@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { CONFIG } from '@/lib/config';
 import { adenaOutcome, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
 import { enterMsg, loungeUrl, MESSAGE_MAX, messageLength, signOutcome, type AdenaTxResponse } from '@/lib/yearbook';
+import { ending, track, type SignStep } from '@/lib/track';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
 import { useCopy } from './useLocale';
@@ -64,17 +65,21 @@ export function LoungeSeat({ address, seat }: { address: string; seat: boolean }
     e.preventDefault();
     if (busy || tooLong) return;
     setErr('');
+    const count = (step: SignStep) => track(`seat-${step}`);
+    count('try');
     const adena = (window as unknown as { adena?: AdenaProvider }).adena;
     const env = walletEnv(navigator.userAgent, (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile);
-    if (!adena) return setHelp({ kind: env === 'unsupported' ? 'unsupported' : 'install', env });
+    if (!adena) { count('wallet'); return setHelp({ kind: env === 'unsupported' ? 'unsupported' : 'install', env }); }
     const fail = { locked: c.ybErrLocked, rejected: c.ybErrCancel, failed: c.ybErrFailed } as const;
     setBusy(true);
     try {
       const est = adenaOutcome(await adena.AddEstablish('Realm Wrapped'));
+      if (est !== 'connected') count(ending(est));
       if (est === 'no-account') return setHelp({ kind: 'no-account', env });
       if (est !== 'connected') return setErr(fail[est]);
       const acc = await adena.GetAccount();
       const who = acc.data?.address?.toLowerCase() ?? '';
+      if (who !== address) count('wallet');
       if (who !== address) return setErr(c.ybErrAccount(who ? `${who.slice(0, 8)}…${who.slice(-4)}` : '?'));
       const sent = adena.DoContract({
         messages: [enterMsg(address, line)],
@@ -86,11 +91,13 @@ export function LoungeSeat({ address, seat }: { address: string; seat: boolean }
       if (seat) races.push(seated(address, stop).then((n) => ({ n })));
       const first = await Promise.race(races);
       stop.done = true;
+      count('n' in first ? 'ok' : ending(signOutcome(first.r)));
       if ('n' in first) return setTable(first.n);
       const out = signOutcome(first.r);
       if (out === 'signed') setTable(seat ? ((await tableOf(address)) ?? 0) || 1 : 0);
       else setErr({ rejected: c.ybErrCancel, locked: c.ybErrLocked, 'not-on-chain': c.ybErrFailed, 'no-funds': c.ybErrFunds, 'chain-down': c.ybErrChainDown, failed: c.ybErrFailed }[out]);
     } catch (e) {
+      count('fail');
       setErr(signOutcome({ message: e instanceof Error ? e.message : String(e) }) === 'chain-down' ? c.ybErrChainDown : c.ybErrFailed);
     } finally {
       setBusy(false);

@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type FormEvent } from 'react';
 import { CONFIG } from '@/lib/config';
 import { adenaOutcome, shortAddress, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
 import { MESSAGE_MAX, messageLength, signMsg, signOutcome, yearbookUrl, type AdenaTxResponse, type YearbookStatus } from '@/lib/yearbook';
+import { ending, track, type SignStep } from '@/lib/track';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
 import { LoungeSeat } from './LoungeSeat';
@@ -81,20 +82,25 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
     e.preventDefault();
     if (!claim || busy || tooLong || down) return;
     setErr('');
+    const count = (step: SignStep) => track(`sign-${step}`);
+    count('try');
     const adena = (window as unknown as { adena?: AdenaProvider }).adena;
     const env = walletEnv(navigator.userAgent, (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile);
-    if (!adena) return setHelp({ kind: env === 'unsupported' ? 'unsupported' : 'install', env });
+    if (!adena) { count('wallet'); return setHelp({ kind: env === 'unsupported' ? 'unsupported' : 'install', env }); }
     const fail = { locked: c.ybErrLocked, rejected: c.ybErrCancel, failed: c.ybErrFailed } as const;
     setBusy(true);
     try {
       const est = adenaOutcome(await adena.AddEstablish('Realm Wrapped'));
+      if (est !== 'connected') count(ending(est));
       if (est === 'no-account') return setHelp({ kind: 'no-account', env });
       if (est !== 'connected') return setErr(fail[est]);
       const acc = await adena.GetAccount();
       const got = adenaOutcome(acc);
+      if (got !== 'connected') count(ending(got));
       if (got === 'no-account') return setHelp({ kind: 'no-account', env });
       if (got !== 'connected') return setErr(fail[got]);
       const who = acc.data?.address?.toLowerCase() ?? '';
+      if (who !== address) count('wallet');
       if (who !== address) return setErr(c.ybErrAccount(who ? shortAddress(who) : '?'));
       const sent = adena.DoContract({
         messages: [signMsg(address, claim, message)],
@@ -107,11 +113,13 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
       const onChain = signedOnChain(season, address, stop);
       const first = await Promise.race([sent.then((r) => ({ r })), onChain.then((p) => ({ p }))]);
       stop.done = true;
+      count('p' in first ? 'ok' : ending(signOutcome(first.r)));
       if ('p' in first) return setStatus({ ...status, signed: first.p });
       const out = signOutcome(first.r);
       if (out === 'signed') setStatus({ ...status, signed: claim.persona });
       else setErr({ rejected: c.ybErrCancel, locked: c.ybErrLocked, 'not-on-chain': c.ybErrNotOnChain, 'no-funds': c.ybErrFunds, 'chain-down': c.ybErrChainDown, failed: c.ybErrFailed }[out]);
     } catch (e) {
+      count('fail');
       setErr(signOutcome({ message: e instanceof Error ? e.message : String(e) }) === 'chain-down' ? c.ybErrChainDown : c.ybErrFailed);
     } finally {
       setBusy(false);

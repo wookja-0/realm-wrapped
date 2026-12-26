@@ -992,6 +992,8 @@ test.describe('yearbook', () => {
   const card = (page: Page) => page.getByRole('region', { name: 'Sign the Season 1 yearbook' });
 
   test('signs the claim with Adena, on the yearbook chain, then shows the signature', async ({ page }) => {
+    const counted: (string | null)[] = [];
+    page.on('request', (r) => { if (r.url().endsWith('/api/e')) counted.push(r.postData()); });
     await yearbook(page, { claim: CLAIM, signed: null });
     await open(page, `/s1/${ADDR}?fixture=full`);
     await expect(card(page)).toContainText('Put your persona, Realm Hopper, and your achievements on chain');
@@ -1011,6 +1013,7 @@ test.describe('yearbook', () => {
     await expect(card(page)).toContainText("You're seated at table 1.");
     const seat = await page.evaluate(() => (window as unknown as { adenaTx: { messages: { value: { func: string; pkg_path: string; args: string[] } }[] } }).adenaTx);
     expect(seat.messages[0].value).toMatchObject({ func: 'Enter', pkg_path: 'gno.land/r/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/lounge/v1', args: ['first round is on me'] });
+    expect(counted).toEqual(['sign-try', 'sign-ok', 'seat-try', 'seat-ok']); // how far each signing got, nothing about who
   });
 
   test('Adena never answers after the switch to mainnet: the chain shows the signature and the card follows', async ({ page }) => {

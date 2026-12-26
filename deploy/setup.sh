@@ -3,7 +3,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/wookja-0/realm-wrapped/main/deploy/setup.sh | sudo bash
 # Installs Docker with the compose plugin, adds 1 GB of swap, clones the repo to /opt/gno-wrapped,
 # creates data/ for the batch (it runs as uid 65532) and a .env to fill in, and, if BACKUP_S3_URI
-# is set in .env, a daily backup of data/share-ids.json. Safe to run again.
+# is set in .env, a daily backup of data/share-ids.json and data/stats/stats.json. Safe to run again.
 set -euo pipefail
 
 DIR=/opt/gno-wrapped
@@ -39,27 +39,29 @@ if [ ! -f "$DIR/.env" ]; then
   cat >"$DIR/.env" <<'ENV'
 # Public hostname (its A record points here); Caddy gets its certificate from Let's Encrypt
 DOMAIN=
-# Optional: s3://bucket/prefix for a daily copy of data/share-ids.json (needs s3:PutObject there)
+# Optional: s3://bucket/prefix for a daily copy of the share IDs and the visit totals (needs s3:PutObject there)
 BACKUP_S3_URI=
 # Optional, as in .env.example: INDEXER_URL, INDEXER_WS_URL, CHUNK_BLOCKS, REQUEST_DELAY
 ENV
   echo "created $DIR/.env: set DOMAIN"
 fi
 
-# --- daily backup of share-ids.json (losing it breaks every share link)
+# --- daily backup of what can't be rebuilt from the chain: share-ids.json (losing it breaks every
+# share link) and the visit totals
 if grep -q '^BACKUP_S3_URI=s3://' "$DIR/.env"; then
   command -v aws >/dev/null || snap install aws-cli --classic # Amazon Linux has it; Ubuntu doesn't
   aws=$(command -v aws)
   cat >/etc/systemd/system/gno-wrapped-backup.service <<UNIT
 [Unit]
-Description=Back up gno-wrapped share IDs to S3
+Description=Back up gno-wrapped share IDs and visit totals to S3
 [Service]
 Type=oneshot
 ExecStart=/bin/sh -c '. $DIR/.env && $aws s3 cp $DIR/data/share-ids.json "\$BACKUP_S3_URI/share-ids-\$(date -u +%%F).json" --only-show-errors'
+ExecStart=/bin/sh -c '. $DIR/.env && $aws s3 cp $DIR/data/stats/stats.json "\$BACKUP_S3_URI/stats-\$(date -u +%%F).json" --only-show-errors'
 UNIT
   cat >/etc/systemd/system/gno-wrapped-backup.timer <<'UNIT'
 [Unit]
-Description=Daily gno-wrapped share ID backup
+Description=Daily gno-wrapped backup
 [Timer]
 OnCalendar=daily
 Persistent=true

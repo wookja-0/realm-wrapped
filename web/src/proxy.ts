@@ -23,7 +23,7 @@ function classify(path: string): { kind: string; address?: string } {
 
 // A link's own tag for where it was posted (`/?via=discord`), for when the click brings no
 // referrer: Discord's apps and X's in-app browser send none, so those visits looked direct.
-const VIA: Record<string, string> = { x: 'x.com', discord: 'discord.com' };
+const VIA: Record<string, string> = { x: 'x.com', discord: 'discord.com', telegram: 't.me', dorahacks: 'dorahacks.io', github: 'github.com' };
 
 /** Where a page view came from, as a hostname for the api: another site's referrer, else the link's tag. */
 export function sourceRef(referer: string | null, host: string, via: string | null): string {
