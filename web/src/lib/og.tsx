@@ -4,7 +4,8 @@ import { achievementsOfText, earnedIds, fmt, OG_ACH_MAX, ogPersonaSize, ogRankCa
 
 const INK = '#0B1020', INK_2 = '#363D54', LINE = '#E6E4F0', VIOLET = '#6E56F0';
 const GRID = 'rgba(40,30,90,0.07)';
-const GLOWS = 'radial-gradient(40% 60% at 6% 30%, rgba(255,170,230,0.45), transparent 70%), radial-gradient(40% 60% at 92% 45%, rgba(120,215,255,0.42), transparent 70%)';
+// Each glow fades to its own color at zero alpha: here `transparent` is black at zero alpha and turns the edges gray.
+const GLOWS = 'radial-gradient(40% 60% at 6% 30%, rgba(255,170,230,0.45), rgba(255,170,230,0) 70%), radial-gradient(40% 60% at 92% 45%, rgba(120,215,255,0.42), rgba(120,215,255,0) 70%)';
 const COLOR_CARD = 'linear-gradient(150deg, #8B74FF 0%, #6E56F0 55%, #13A2E2 120%)';
 
 /**
