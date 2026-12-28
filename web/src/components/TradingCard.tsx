@@ -5,7 +5,7 @@ import { PixelFoil, PixelImg } from './pixel';
 
 /** Display-ready strings for the 1080x1350 trading card ("Download card"), in the visitor's language. */
 export interface CardVM {
-  seasonTag: string; // "SEASON 1" / "SEASON 1 · FINAL"
+  seasonTag: string; // "SEASON 1" / "SEASON 1 · COMPLETE"
   seasonCode: string; // "S1", for the set number
   final?: boolean; // the season has closed: the set mark says so
   persona: { id: string; title: string; line: string };
@@ -57,7 +57,7 @@ function SetMark({ vm, light = false }: { vm: CardVM; light?: boolean }) {
     <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
       <PixelImg art={gem} />
       <span style={{ fontFamily: MONO, fontWeight: 700, fontSize: 21, letterSpacing: '0.02em', color: light ? '#FFFFFF' : INK, whiteSpace: 'nowrap' }}>
-        {vm.seasonCode}{vm.final ? ' FINAL' : ''} · {n > 0 ? String(n).padStart(3, '0') : '???'}/{String(PERSONA_IDS.length).padStart(3, '0')}{vm.rarity ? ` · ${vm.rarity.toUpperCase()}` : ''}
+        {vm.seasonCode} · {n > 0 ? String(n).padStart(3, '0') : '???'}/{String(PERSONA_IDS.length).padStart(3, '0')}{vm.rarity ? ` · ${vm.rarity.toUpperCase()}` : ''}
       </span>
     </div>
   );

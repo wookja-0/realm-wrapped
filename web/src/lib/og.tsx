@@ -44,7 +44,7 @@ export function ShareCardOG({ d }: { d: WrappedData }): ReactElement {
         </div>
         {/* the final recap says so, in the same spot */}
         <div style={{ display: 'flex', marginRight: 380, padding: '10px 20px', borderRadius: 999, ...(d.final ? { background: VIOLET, color: '#FFFFFF' } : { background: '#FFFFFF', color: VIOLET, border: `2px solid ${LINE}` }), fontSize: 24, fontWeight: 800, letterSpacing: '0.05em' }}>
-          {d.final ? `SEASON ${season} · FINAL` : `MAINNET SEASON ${season}`}
+          {d.final ? `SEASON ${season} · COMPLETE` : `MAINNET SEASON ${season}`}
         </div>
       </div>
 

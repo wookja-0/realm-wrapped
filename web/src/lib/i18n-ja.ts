@@ -112,7 +112,7 @@ export const ja: Copy = {
   dataAsOf: (d) => `${d}時点 · `, builtFrom: '公開オンチェーンデータから作成', finalResults: '最終結果',
   updatedLive: 'リアルタイム更新', source: 'ソース', noTrackers: 'Cookie・トラッカーなし', privacyLink: 'プライバシー', unwrapAnother: '別のアドレスを開く', full: '全体', short: '短く',
   openOnGnoscan: (w) => `Gnoscanで${w}を開く`,
-  live: 'LIVE', final: 'FINAL', liveLabel: 'リアルタイムのシーズン統計', finalLabel: 'シーズン最終統計',
+  live: 'LIVE', final: 'シーズン終了', liveLabel: 'リアルタイムのシーズン統計', finalLabel: 'シーズン最終統計',
   addresses: (x) => `${fmt(x)}アドレス`, transactions: (x) => `トランザクション${fmt(x)}件`,
   block: (h) => `ブロック #${fmt(h)}`, blockOnGnoscan: (h) => `Gnoscanでブロック${fmt(h)}を見る`,
   countdown: (s, left) => (left === 0 ? `${sn(s)}の最終日` : `${sn(s)}終了まであと${fmt(left)}日`),
@@ -120,7 +120,7 @@ export const ja: Copy = {
 
   // intro
   heroTop: (s) => `gno.land ${sn(s)}`, heroMain: '振り返り',
-  heroSubNumbers: (a, t) => `これまでに${fmt(a)}アドレス、トランザクション${fmt(t)}件。今シーズンがどうだったか、その中であなたがどこにいるのかを見てみましょう。`,
+  heroSubNumbers: (a, t) => `${fmt(a)}アドレス、トランザクション${fmt(t)}件。今シーズンがどうだったか、その中であなたがどこにいるのかを見てみましょう。`,
   heroSub: 'gno.land メインネットの今シーズンがどうだったか、その中であなたがどこにいるのかを見てみましょう。',
   addrPlaceholder: 'g1… アドレスを貼り付け',
   bandAction: '自分のシーズンを見る',
@@ -171,6 +171,17 @@ export const ja: Copy = {
   or: 'または', adenaSteps: '手順',
 
   // privacy page
+  lookBack: {
+    title: (s) => `シーズン${n(s)}が終わりました`, text: (days) => `gno.landメインネットの${days}日間を振り返りましょう。`,
+    open: (s) => `シーズン${n(s)}を振り返る`, recap: '自分のアドレスで見る',
+    start: 'gno.landメインネットが始まりました', startLine: (days, s) => `それから${days}日、シーズン${n(s)}が幕を閉じました。`,
+    arrivals: (days) => `${days}日間で`, arrivalsLabel: () => 'アドレスが訪れました',
+    arrivalsPeak: (date, x) => `最も多く訪れたのは${date}、1日で${x}アドレスでした。`,
+    txs: 'みんなで送った', txsLabel: () => '件のトランザクション', txsPeak: (date, x) => `最もにぎわったのは${date}、${x}件でした。`,
+    realm: '最も多くのアドレスが使ったレルム', realmLabel: () => 'アドレスが呼び出しました',
+    personas: 'どんな人たちがいたのか', common: '最も多いペルソナ', rare: '最も珍しいペルソナ',
+    outro: 'あなたのシーズンはどうでしたか？', outroLine: 'アドレスひとつで振り返れます。', numbers: 'すべての数字を見る',
+  },
   privacy: {
     title: 'Realm Wrappedがあなたについて知っていること',
     lede: 'ほとんどありません。公開されているgno.landのチェーンデータを読んで表示するだけです。アカウントも、Cookieも、トラッカーもありません。',
@@ -372,7 +383,7 @@ export const ja: Copy = {
 
   // share
   shareTitle: 'あなたのWrappedをシェア', shareToX: 'Xでシェア', copyDiscord: 'Discord用にコピー', copyLink: 'リンクをコピー',
-  downloadImage: '画像を保存', shareHint: 'リンクと画像にアドレスが表示されることはありません。',
+  downloadImage: 'まとめ画像を保存', shareHint: 'リンクと画像にアドレスが表示されることはありません。',
   copied: 'コピーしました。Discordに貼り付けてください', linkCopied: 'リンクをコピーしました', copyFailed: 'コピーできませんでした', saved: (f) => `${f}を保存しました`,
   saveFailed: '画像を保存できませんでした', sharePost: jaSharePost,
   getYourOwn: 'あなたのRealm Wrappedを作る', unwrapOwn: '自分のを開く',

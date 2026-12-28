@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { personaColors } from '@/lib/art';
 import { setCardVm } from '@/lib/summary';
 import {
-  ACHIEVEMENT_ORDER, bucketLabel, chronotype, fmt, hourLabel, localHours, rarityOf, sharePct, tzLabel, tzShift, type AchievementId, type PersonasData,
+  FIND_HREF, ACHIEVEMENT_ORDER, bucketLabel, chronotype, fmt, hourLabel, localHours, rarityOf, sharePct, tzLabel, tzShift, type AchievementId, type PersonasData,
 } from '@/lib/wrapped';
 import { LiveCard } from './LiveCard';
 import { AchievementIcon, MetricIcon } from './PersonaIcon';
@@ -149,7 +149,7 @@ export function PersonaDetail({ data, id }: { data: PersonasData; id: string }) 
 
       <nav className="gw-pd-nav" aria-label={c.allPersonas}>
         <Link href={`/personas/${prev.id}`} className="gw-btn" aria-label={`${c.prevPersona}: ${c.personaTitle(prev.id, prev.title)}`}>← {c.personaTitle(prev.id, prev.title)}</Link>
-        <Link href="/" className="gw-btn gw-btn-primary">{c.introPickCta}</Link>
+        <Link href={FIND_HREF} className="gw-btn gw-btn-primary">{c.introPickCta}</Link>
         <Link href={`/personas/${next.id}`} className="gw-btn" aria-label={`${c.nextPersona}: ${c.personaTitle(next.id, next.title)}`}>{c.personaTitle(next.id, next.title)} →</Link>
       </nav>
     </article>

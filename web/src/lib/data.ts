@@ -113,6 +113,12 @@ export async function getFixturePersonas(): Promise<PersonasData | null> {
   return JSON.parse(await readFile(path.join(process.cwd(), 'fixtures', 'personas.json'), 'utf8')) as PersonasData;
 }
 
+/** Dev/test only: a finished season for the home page's look-back (/?fixture=season-over), made-up numbers. */
+export async function getFixtureSeasonOver(): Promise<SeasonData | null> {
+  if (!FIXTURES_ENABLED) return null;
+  return JSON.parse(await readFile(path.join(process.cwd(), 'fixtures', 'season-over.json'), 'utf8')) as SeasonData;
+}
+
 /** Shares for a recap's rarity tiers; undefined until the batch has written personas.json. */
 export async function getShares(season: string, fixture?: string): Promise<SeasonShares | undefined> {
   const p = fixture ? await getFixturePersonas() : await getPersonas(season).catch(() => null);

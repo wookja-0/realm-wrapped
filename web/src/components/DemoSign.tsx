@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { CONFIG } from '@/lib/config';
 import { adenaOutcome, PERSONA_TITLES, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
-import { DEMO_SEASON, MESSAGE_MAX, messageLength, signDemoMsg, signOutcome, yearbookUrl, type AdenaTxResponse, type YearbookStatus } from '@/lib/yearbook';
+import { DEMO_SEASON, keepDraft, MESSAGE_MAX, messageLength, signDemoMsg, signOutcome, yearbookUrl, type AdenaTxResponse, type YearbookStatus } from '@/lib/yearbook';
 import { ending, track, type SignStep } from '@/lib/track';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
@@ -142,7 +142,7 @@ export function DemoSign() {
             <p className="gw-hint" style={{ fontSize: 15 }}>{c.demoOwnLede}</p>
           </div>
           <div className="gw-own-btns">
-            <Link className="gw-btn gw-btn-primary" href={ownHref}>{c.demoOwnOpen}</Link>
+            <Link className="gw-btn gw-btn-primary" href={ownHref} onClick={() => keepDraft(message)}>{c.demoOwnOpen}</Link>
             <button type="button" className="gw-btn" disabled={busy} onClick={() => sign()}>{busy ? c.ybSigning : c.demoOwnSkip}</button>
           </div>
           {err && <p role="alert" className="gw-compare-err">{err}</p>}

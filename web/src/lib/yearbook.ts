@@ -45,6 +45,12 @@ export function signMsg(caller: string, c: Claim, message: string) {
 /** The realm's demo season: anyone can sign it, as a Visitor, with no recap behind it. */
 export const DEMO_SEASON = 'demo';
 
+// A line typed in the demo, for the recap's yearbook card when its visitor goes on to sign that instead.
+// In memory only: it lasts for the click from one page to the other.
+let draft = '';
+export const keepDraft = (line: string) => { draft = line; };
+export const readDraft = () => draft;
+
 /** The DoContract message for SignDemo(message), from `caller`. */
 export function signDemoMsg(caller: string, message: string) {
   return { type: '/vm.m_call', value: { caller, send: '', pkg_path: CONFIG.YEARBOOK.REALM_PATH, func: 'SignDemo', args: [message] } };

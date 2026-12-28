@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { personaColors } from '@/lib/art';
-import { ACHIEVEMENT_ORDER, type PersonasData } from '@/lib/wrapped';
+import { FIND_HREF, ACHIEVEMENT_ORDER, type PersonasData } from '@/lib/wrapped';
 import { Tilt } from './Tilt';
 import { useSpotlight } from './Spotlight';
 import { AchievementIcon, PersonaMedal } from './PersonaIcon';
@@ -85,7 +85,7 @@ export function PersonasView({ data, loading }: { data: PersonasData | null; loa
           <p className="gw-hint" style={{ marginTop: 24 }}>{t.personasNote(data.addresses, data.season, data.dataAsOf)}</p>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 20, marginTop: 28 }}>
-          <Link href="/" className="gw-btn gw-btn-primary gw-btn-lg">{t.findPersona}</Link>
+          <Link href={FIND_HREF} className="gw-btn gw-btn-primary gw-btn-lg">{t.findPersona}</Link>
           <Link href="/season" className="gw-ext" style={{ margin: 0 }}>{t.wholeSeason}</Link>
         </div>
       </main>

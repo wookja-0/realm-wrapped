@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { seasonPill } from '@/lib/summary';
-import { addDays, daySeries, fmt, fmtGas, gasPerTx, gnoscanRealm, peakIndex, type SeasonData } from '@/lib/wrapped';
+import { FIND_HREF, addDays, daySeries, fmt, fmtGas, gasPerTx, gnoscanRealm, peakIndex, type SeasonData } from '@/lib/wrapped';
 import { DailyChart } from './DailyChart';
 import { useSpotlight } from './Spotlight';
 import { useCopy } from './useLocale';
@@ -40,7 +40,7 @@ export function SeasonView({ data, loading }: { data: SeasonData | null; loading
         <Reveal delay={200}>
           <div className="gw-pills gw-pills-meta">
             <Pill>{data ? seasonPill(data.season) : 'MAINNET SEASON'}</Pill>
-            {data?.final && <Pill style={{ background: 'var(--c-coral)', color: '#0A0F2E' }}>FINAL</Pill>}
+            {data?.final && <Pill style={{ background: 'var(--c-coral)', color: '#0A0F2E' }}>{c.final}</Pill>}
             {data && <SeasonCountdown season={data.season} final={data.final} />}
           </div>
         </Reveal>
@@ -112,7 +112,7 @@ export function SeasonView({ data, loading }: { data: SeasonData | null; loading
           </>
         )}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 20, marginTop: 28 }}>
-          <Link href="/" className="gw-btn gw-btn-primary gw-btn-lg">{c.findRecap}</Link>
+          <Link href={FIND_HREF} className="gw-btn gw-btn-primary gw-btn-lg">{c.findRecap}</Link>
           <Link href="/personas" className="gw-ext" style={{ margin: 0 }}>{c.personasAndAchievements}</Link>
         </div>
       </main>

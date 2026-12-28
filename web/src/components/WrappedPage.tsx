@@ -4,7 +4,7 @@ import { useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { personaBadge, personaColors, type MetricId } from '@/lib/art';
 import { cardVm, exportVm, seasonPill, summaryStats, validSeason } from '@/lib/summary';
 import {
-  ACHIEVEMENT_ORDER, builderCards, nextUp, timeline, downloadFilename, fmt, fmtGas, gasPerTx,
+  FIND_HREF, ACHIEVEMENT_ORDER, builderCards, nextUp, timeline, downloadFilename, fmt, fmtGas, gasPerTx,
   gnoscanAccount, gnoscanRealm, gnoscanTx, rarityOf, realmShortName, seasonDays, shareLink, type SeasonShares, shortAddress, slideIds, validate, xIntentUrl, type WrappedData,
 } from '@/lib/wrapped';
 import { personaIn } from '@/lib/i18n';
@@ -54,6 +54,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
   // story mode: from the hero button, or straight away with ?story in the link (read after hydration)
   const storyInUrl = useSyncExternalStore(noop, () => new URLSearchParams(window.location.search).has('story'), () => false);
   const [story, setStory] = useState<boolean | null>(null); // null = not opened or closed yet
+  const [signable, setSignable] = useState(false); // the yearbook has this recap's card, unsigned
   const errors = useMemo(() => validate(data), [data]);
   const main = useRef<HTMLElement>(null);
   useSpotlight(main, data.persona ? personaColors(data.persona.id).hi : undefined, data.persona ? personaColors(data.persona.id).mid : undefined);
@@ -144,7 +145,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
             <Reveal>
               <div className="gw-pills">
                 <span className="gw-glass-pill">{seasonPill(season)}</span>
-                {data.final && <span className="gw-glass-pill gw-glass-pill-on">FINAL</span>}
+                {data.final && <span className="gw-glass-pill gw-glass-pill-on">{c.final}</span>}
                 {season && <SeasonCountdown season={season} final={data.final} />}
               </div>
             </Reveal>
@@ -172,9 +173,13 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
             )}
             {season && (
               <Reveal delay={340}>
-                <button type="button" className="gw-btn gw-btn-dark gw-story-play" onClick={() => { setStory(true); track('story'); }}>
-                  <Icon d={['M7 4.5v15l12-7.5-12-7.5Z']} size={16} />{c.playStory(shared).replace(/^▶\s*/, '')}
-                </button>
+                <div className="gw-recap-actions">
+                  <button type="button" className="gw-btn gw-btn-dark gw-story-play" onClick={() => { setStory(true); track('story'); }}>
+                    <Icon d={['M7 4.5v15l12-7.5-12-7.5Z']} size={16} />{c.playStory(shared).replace(/^▶\s*/, '')}
+                  </button>
+                  {/* the card to sign is near the page's end */}
+                  {signable && <a className="gw-btn gw-recap-sign" href="#yearbook">{c.ybTitle(season.id)}</a>}
+                </div>
               </Reveal>
             )}
           </div>
@@ -504,7 +509,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
         )}
 
         {!shared && season && (
-          <YearbookCard season={season.id} address={data.address}
+          <YearbookCard season={season.id} address={data.address} onSignable={setSignable}
             titleOf={(id) => (id === persona.id ? persona.title : c.personaTitle(id, id))} />
         )}
 
@@ -516,7 +521,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
               <h2 className="gw-h2">{c.getYourOwn}</h2>
               <p className="gw-lede">{season ? c.sharedLede(season) : ''}</p>
               <div className="gw-share-actions">
-                <Link className="gw-btn gw-btn-primary" href="/">{c.unwrapOwn}</Link>
+                <Link className="gw-btn gw-btn-primary" href={FIND_HREF}>{c.unwrapOwn}</Link>
                 <button type="button" className="gw-btn" onClick={() => { copy(window.location.href, c.linkCopied); track('copy'); }}>
                   <Icon d={LINK} size={16} /> {c.copyLink}
                 </button>
@@ -577,7 +582,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
               <h2 className="gw-h3">{c.againTitle}</h2>
               <p className="gw-again-text">{c.againText}</p>
             </div>
-            <Link className="gw-btn gw-btn-dark gw-btn-lg" href="/">{c.unwrapAnother}</Link>
+            <Link className="gw-btn gw-btn-dark gw-btn-lg" href={FIND_HREF}>{c.unwrapAnother}</Link>
           </Reveal>
         )}
       </main>

@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { CONFIG } from '@/lib/config';
 import { track } from '@/lib/track';
-import { adenaOutcome, ADDRESS_RE, parseAddresses, WALLETS_MAX, walletEnv, walletsHref, type AdenaResponse, type PersonasData, type SeasonData, type WalletEnv } from '@/lib/wrapped';
+import { ADDRESS_FIELD, adenaOutcome, ADDRESS_RE, parseAddresses, WALLETS_MAX, walletEnv, walletsHref, type AdenaResponse, type PersonasData, type SeasonData, type WalletEnv } from '@/lib/wrapped';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
 import { personaBadge } from '@/lib/art';
@@ -38,7 +38,7 @@ function Spark() {
   );
 }
 
-export function IntroScreen(data: { season: SeasonData | null; personas: PersonasData | null; yearbook: ReactNode }) {
+export function IntroScreen(data: { season: SeasonData | null; personas: PersonasData | null; yearbook: ReactNode; over?: ReactNode }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const [addr, setAddr] = useState('');
@@ -93,8 +93,13 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
     }
   };
 
+  // from a "find mine" link: ready to paste
+  useEffect(() => {
+    if (window.location.hash === `#${ADDRESS_FIELD}`) document.getElementById(ADDRESS_FIELD)?.focus({ preventScroll: true });
+  }, []);
+
   const toForm = () => {
-    const el = document.getElementById('gw-addr');
+    const el = document.getElementById(ADDRESS_FIELD);
     el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     el?.focus({ preventScroll: true });
   };
@@ -144,6 +149,7 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
           <div className="gw-home-live">
             <SeasonCountdown season={season} final={final} />
             <LiveTicker onFinal={setFinal} />
+            {data.over}
           </div>
         </div>
       </div>

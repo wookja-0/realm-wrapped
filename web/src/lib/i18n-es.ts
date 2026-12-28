@@ -164,7 +164,7 @@ export const es: Copy = {
   dataAsOf: (d) => `Datos al ${d} · `, builtFrom: 'Hecho con datos públicos on-chain', finalResults: 'Resultados finales',
   updatedLive: 'Actualizado en vivo', source: 'Código', noTrackers: 'Sin cookies ni rastreadores', privacyLink: 'Privacidad', unwrapAnother: 'Abrir otra dirección', full: 'COMPLETO', short: 'CORTO',
   openOnGnoscan: (what) => `Abrir ${what} en Gnoscan`,
-  live: 'EN VIVO', final: 'FINAL', liveLabel: 'Estadísticas de la temporada en vivo', finalLabel: 'Estadísticas finales de la temporada',
+  live: 'EN VIVO', final: 'TEMPORADA COMPLETA', liveLabel: 'Estadísticas de la temporada en vivo', finalLabel: 'Estadísticas finales de la temporada',
   addresses: (x) => `${fmt(x)} ${pl(x, 'dirección', 'direcciones')}`, transactions: (x) => `${fmt(x)} ${txs(x)}`,
   block: (h) => `bloque #${fmt(h)}`, blockOnGnoscan: (h) => `Bloque ${fmt(h)} en Gnoscan`,
   countdown: (s, x) => (x === 0 ? `Último día de la ${seasonName(s)}` : `${pl(x, 'Queda', 'Quedan')} ${fmt(x)} ${days(x)} de la ${seasonName(s)}`),
@@ -172,7 +172,7 @@ export const es: Copy = {
 
   // intro
   heroTop: (s) => `${seasonName(s)} de gno.land`, heroMain: 'Al descubierto',
-  heroSubNumbers: (a, t) => `${fmt(a)} ${pl(a, 'dirección', 'direcciones')} y ${fmt(t)} ${txs(t)} hasta ahora. Así va la temporada, y este es tu lugar en ella.`,
+  heroSubNumbers: (a, t) => `${fmt(a)} ${pl(a, 'dirección', 'direcciones')} y ${fmt(t)} ${txs(t)}. Mira cómo ha ido la temporada y cuál es tu lugar en ella.`,
   heroSub: 'Así va la temporada en la mainnet de gno.land, y este es tu lugar en ella.',
   addrPlaceholder: 'Pega una dirección g1…',
   bandAction: 'Encontrar mi temporada',
@@ -223,6 +223,17 @@ export const es: Copy = {
   or: 'o', adenaSteps: 'Pasos',
 
   // privacy page
+  lookBack: {
+    title: (s) => `La Temporada ${n(s)} terminó`, text: (days) => `Repasa ${days} días de la mainnet de gno.land.`,
+    open: (s) => `Repasar la Temporada ${n(s)}`, recap: 'Buscar mi dirección',
+    start: 'Abrió la mainnet de gno.land.', startLine: (days, s) => `${days} días después, terminó la Temporada ${n(s)}.`,
+    arrivals: (days) => `En ${days} días`, arrivalsLabel: (x) => (x === 1 ? 'dirección llegó' : 'direcciones llegaron'),
+    arrivalsPeak: (date, x) => `El día con más llegadas fue el ${date}, con ${x}.`,
+    txs: 'Entre todas enviaron', txsLabel: (x) => (x === 1 ? 'transacción' : 'transacciones'), txsPeak: (date, x) => `El día más activo fue el ${date}, con ${x}.`,
+    realm: 'El realm que más usaron', realmLabel: (x) => (x === 1 ? 'dirección lo llamó' : 'direcciones lo llamaron'),
+    personas: 'Quiénes resultaron ser', common: 'El más común', rare: 'El más raro',
+    outro: '¿Y cómo fue la tuya?', outroLine: 'Tu temporada está a una dirección de distancia.', numbers: 'Ver todos los números',
+  },
   privacy: {
     title: 'Lo que Realm Wrapped sabe de ti',
     lede: 'Muy poco. Lee datos públicos de la cadena de gno.land y te los muestra. No hay cuentas, cookies ni rastreadores.',
@@ -325,7 +336,7 @@ export const es: Copy = {
 
   // achievements, arrival, timeline
   achievementsTitle: 'Logros', allAchievements: 'Todos los logros ↗', newTag: 'NUEVO',
-  collected: (x, of) => `${x} / ${of}`, notEarned: 'todavía no conseguido', achievementsOf: (x) => `${fmt(x)} de ${ACHIEVEMENT_ORDER.length} logros`,
+  collected: (x, of) => `${x} / ${of}`, notEarned: 'no conseguido', achievementsOf: (x) => `${fmt(x)} de ${ACHIEVEMENT_ORDER.length} logros`,
   rarity: (r) => ({ legendary: 'Legendaria', epic: 'Épica', rare: 'Rara', common: 'Común' })[r],
   rarityShare: (share) => `${sharePct(share)} de las direcciones`,
   personaShare: (share) => `${sharePct(share)} de las direcciones obtuvo este perfil`,
@@ -458,7 +469,7 @@ export const es: Copy = {
 
   // share
   shareTitle: 'Comparte tu Wrapped', shareToX: 'Compartir en X', copyDiscord: 'Copiar para Discord', copyLink: 'Copiar enlace',
-  downloadImage: 'Descargar imagen', shareHint: 'El enlace y las imágenes nunca muestran tu dirección.',
+  downloadImage: 'Descargar resumen', shareHint: 'El enlace y las imágenes nunca muestran tu dirección.',
   copied: 'Copiado: pégalo en Discord', linkCopied: 'Enlace copiado', copyFailed: 'No se pudo copiar', saved: (f) => `Se guardó ${f}`,
   saveFailed: 'No se pudo guardar la imagen', sharePost: esSharePost,
   getYourOwn: 'Consigue tu propio Realm Wrapped', unwrapOwn: 'Abre el tuyo',

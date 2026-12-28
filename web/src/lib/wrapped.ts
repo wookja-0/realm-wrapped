@@ -656,6 +656,26 @@ export const daySeries = (values: number[], s: Season, dataAsOf: string): DayVal
     return { date, value, future: date > dataAsOf };
   });
 
+/** The home page at its address field, for every "find mine" link: the field takes the focus and nothing opens over it. */
+export const ADDRESS_FIELD = 'gw-addr';
+export const FIND_HREF = `/#${ADDRESS_FIELD}`;
+
+/** How many days the season has, both ends included. */
+export const daysIn = (s: Season) => Math.round((Date.parse(s.end) - Date.parse(s.start)) / 864e5) + 1;
+/** A daily series summed by week from its first day (the last week may be short). */
+export const weekSums = (daily: number[]) =>
+  Array.from({ length: Math.ceil(daily.length / 7) }, (_, w) => daily.slice(w * 7, w * 7 + 7).reduce((a, b) => a + b, 0));
+/** The day with the most, or null for an all-zero series. */
+export function peakDay(daily: number[], s: Season): { date: string; value: number } | null {
+  const i = peakIndex(daily);
+  return i < 0 ? null : { date: addDays(s.start, i), value: daily[i] };
+}
+/** The personas the most and the fewest addresses got (nobody's is left out), or null without two to compare. */
+export function lookBackPersonas(p: PersonasData | null): { common: PersonaInfo; rare: PersonaInfo } | null {
+  const by = (p?.personas ?? []).filter((x) => x.count > 0).sort((a, b) => b.count - a.count);
+  return by.length < 2 ? null : { common: by[0], rare: by[by.length - 1] };
+}
+
 /** Index of the largest value (first one on ties), or -1 for an all-zero series. */
 export const peakIndex = (values: number[]) => {
   const max = Math.max(0, ...values);

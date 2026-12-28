@@ -35,7 +35,7 @@ export function exportVm(d: WrappedData, c: Copy = COPY.en): SummaryVM {
   const season = validSeason(d);
   const top = d.topRealms?.[0];
   return {
-    seasonPill: seasonPill(season),
+    seasonPill: season && d.final ? `SEASON ${season.id.replace(/^s/i, '').toUpperCase()} · COMPLETE` : seasonPill(season),
     final: d.final,
     persona: personaIn(c, d.persona) ?? { id: '', title: '', line: '' },
     stats: summaryStats(d, c),
@@ -52,7 +52,7 @@ export function cardVm(d: WrappedData, c: Copy = COPY.en, shares?: SeasonShares)
   const share = d.persona ? shares?.personas[d.persona.id] : undefined;
   const ids = earnedIds(d);
   return {
-    seasonTag: `SEASON ${d.season.id.replace(/^s/i, '').toUpperCase()}${d.final ? ' · FINAL' : ''}`,
+    seasonTag: `SEASON ${d.season.id.replace(/^s/i, '').toUpperCase()}${d.final ? ' · COMPLETE' : ''}`,
     seasonCode: d.season.id.toUpperCase(),
     final: d.final,
     persona: { id: p.id, title: p.title, line: p.line },
@@ -86,7 +86,7 @@ export function setCardVm(c: Copy, p: PersonasData, info: PersonaInfo): CardVM {
     .map(([id]) => ({ id, rarity: p.addresses ? rarityOf((p.achievements?.[id] ?? 0) / p.addresses) : undefined }));
   const med = (x: number | undefined) => (x === undefined ? '–' : fmt(x));
   return {
-    seasonTag: `SEASON ${p.season.id.replace(/^s/i, '').toUpperCase()}${p.final ? ' · FINAL' : ''}`,
+    seasonTag: `SEASON ${p.season.id.replace(/^s/i, '').toUpperCase()}${p.final ? ' · COMPLETE' : ''}`,
     seasonCode: p.season.id.toUpperCase(),
     final: p.final,
     persona: { id: t.id, title: t.title, line: t.line },

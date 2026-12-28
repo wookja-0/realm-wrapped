@@ -2,7 +2,7 @@
 
 import { Suspense } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { gnoscanAccount, shortAddress } from '@/lib/wrapped';
+import { FIND_HREF, gnoscanAccount, shortAddress } from '@/lib/wrapped';
 import { DemoSign } from './DemoSign';
 import { MetricIcon } from './PersonaIcon';
 import { useCopy } from './useLocale';
@@ -61,7 +61,7 @@ export function EmptyState({ address, dataAsOf, final, seasonLabel }: { address:
           </>
         )}
         <div style={{ display: 'flex', alignItems: 'flex-end', gap: 28 }}>
-          <button type="button" className="gw-btn gw-btn-lg" onClick={() => router.push('/')}>{c.tryAnother}</button>
+          <button type="button" className="gw-btn gw-btn-lg" onClick={() => router.push(FIND_HREF)}>{c.tryAnother}</button>
           <MetricIcon id="arrival" size={64} />
         </div>
         <div className="gw-empty-demo"><DemoSign /></div>

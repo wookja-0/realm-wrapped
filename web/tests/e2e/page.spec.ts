@@ -57,11 +57,11 @@ test.describe('recap page', () => {
 
   test('a final recap says so; a live one says it updates', async ({ page }) => {
     await open(page, `/s1/${ADDR}?fixture=whale`); // final: true
-    await expect(page.locator('.gw-pills')).toContainText('FINAL');
+    await expect(page.locator('.gw-pills')).toContainText('SEASON COMPLETE');
     await expect(page.locator('.gw-countdown')).toHaveCount(0); // no countdown once final
     await expect(page.locator('footer')).toContainText('Data as of 2026-12-31 · Built from public on-chain data · Final results');
     await open(page, `/s1/${ADDR}?fixture=full`);
-    await expect(page.locator('.gw-pills')).not.toContainText('FINAL');
+    await expect(page.locator('.gw-pills')).not.toContainText('SEASON COMPLETE');
     await expect(page.locator('footer')).toContainText('Updated live');
   });
 
@@ -87,7 +87,7 @@ test.describe('recap page', () => {
     // share links use the share ID, never the address
     expect(await page.evaluate(() => navigator.clipboard.readText())).toBe('http://localhost:3200/s1/s/fxfull000000');
 
-    const [download] = await Promise.all([page.waitForEvent('download'), share.getByRole('button', { name: 'Download image' }).click()]);
+    const [download] = await Promise.all([page.waitForEvent('download'), share.getByRole('button', { name: 'Download summary' }).click()]);
     expect(download.suggestedFilename()).toBe('realm-wrapped-s1.png');
     const png = Buffer.concat(await (await download.createReadStream()).toArray());
     expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1080, 1920]);
@@ -136,8 +136,8 @@ test.describe('share view (/s1/s/<id>)', () => {
   test('offers "unwrap your own" instead of the share tools', async ({ page }) => {
     await open(page, `/s1/s/fxfull000000?fixture=full`);
     const cta = page.getByRole('region', { name: 'Get your own Realm Wrapped' });
-    await expect(cta.getByRole('link', { name: 'Unwrap your own' })).toHaveAttribute('href', '/');
-    await expect(page.getByRole('button', { name: 'Download image' })).toHaveCount(0);
+    await expect(cta.getByRole('link', { name: 'Unwrap your own' })).toHaveAttribute('href', '/#gw-addr');
+    await expect(page.getByRole('button', { name: 'Download summary' })).toHaveCount(0);
     await expect(page.locator('#gw-summary-export')).toHaveCount(0);
     // the season's card is there to look at, not to save
     await expect(cta.getByRole('button', { name: 'Season card: hold it up close' })).toBeVisible();
@@ -501,7 +501,7 @@ test.describe('achievements and timeline', () => {
     for (let n = 0; n < 12; n++) await page.keyboard.press('ArrowRight');
     await expect(story).toContainText('SEASON 1 · COMPLETE');
     await expect(story).toContainText('1 of 11 achievements');
-    await expect(story.getByRole('button', { name: 'Download image' })).toBeVisible();
+    await expect(story.getByRole('button', { name: 'Download summary' })).toBeVisible();
   });
 
   test('/personas lists all achievements', async ({ page }) => {
@@ -960,6 +960,71 @@ async function yearbook(page: Page, status: object, account = ADDR, tx: object =
   }, [account, tx] as const);
 }
 
+test('every "find mine" button lands in the address field', async ({ page }) => {
+  for (const [from, name] of [['/s1/s/fxfull000000?fixture=full', 'Unwrap your own'], [`/s1/${UNKNOWN}`, 'Try another address'], ['/personas', 'Find your persona']] as const) {
+    await page.goto(from);
+    await page.getByText(name, { exact: true }).first().click();
+    await expect(page).toHaveURL('/#gw-addr');
+    await expect(page.getByLabel('Wallet address')).toBeFocused();
+    await expect(page.getByLabel('Wallet address')).toBeInViewport();
+    await expect(page.getByRole('heading', { level: 1 })).toBeInViewport();
+  }
+});
+
+test.describe('season look-back', () => {
+  const HOME = '/?fixture=season-over';
+  const over = (page: Page) => page.getByRole('dialog', { name: 'Season 1 is over' });
+  const story = (page: Page) => page.getByRole('dialog', { name: 'Look back at Season 1' });
+
+  test('says the season is over once, and plays it as a story that ends at your own recap', async ({ page }) => {
+    await open(page, HOME);
+    await over(page).getByRole('button', { name: 'Look back at Season 1' }).click();
+    await expect(over(page)).toBeHidden();
+    await expect(story(page)).toContainText('gno.land mainnet opened.');
+    expect(await story(page).boundingBox()).toEqual({ x: 0, y: 0, width: 1440, height: 900 }); // the whole screen, not the hero card it's opened from
+    expect(await page.evaluate(() => !!document.elementFromPoint(300, 20)?.closest('.gw-story'))).toBe(true); // over the nav too
+    await expect(story(page)).toContainText('111 days later, Season 1 came to an end.');
+    for (const text of ['addresses showed up', 'Together they sent', 'gno.land/r/gnoland/wugnot', 'Most common', 'And how was yours?']) {
+      await page.keyboard.press('ArrowRight');
+      await expect(story(page)).toContainText(text);
+    }
+    await story(page).getByRole('button', { name: 'Look up my address' }).click();
+    await expect(story(page)).toHaveCount(0);
+    await expect(page.getByLabel('Wallet address')).toBeFocused();
+
+    await open(page, HOME); // the next visit: no dialog, the button is still there
+    await expect(page.getByRole('button', { name: 'Look back at Season 1' })).toBeVisible();
+    await expect(over(page)).toBeHidden();
+  });
+
+  test('the dialog goes straight to the address field, and closes with Escape', async ({ page }) => {
+    await open(page, HOME);
+    await over(page).getByRole('button', { name: 'Look up my address' }).click();
+    await expect(page.getByLabel('Wallet address')).toBeFocused();
+    await page.evaluate(() => localStorage.clear());
+    await open(page, HOME);
+    await expect(over(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(over(page)).toBeHidden();
+  });
+
+  test('someone who came to look up an address gets the field, not the dialog; the next visit has it', async ({ page }) => {
+    await open(page, `${HOME}#gw-addr`);
+    await expect(page.getByLabel('Wallet address')).toBeFocused();
+    await expect(over(page)).toBeHidden();
+    await page.goto('about:blank');
+    await open(page, HOME);
+    await expect(over(page)).toBeVisible();
+  });
+
+  test('nothing of it while the season runs', async ({ page }) => {
+    await open(page, '/');
+    await expect(page.getByRole('button', { name: 'Unwrap' })).toBeVisible();
+    await expect(over(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Look back at Season 1' })).toHaveCount(0);
+  });
+});
+
 test.describe('demo yearbook', () => {
   test('anyone can sign the demo season from the no-activity screen, and sees the entry', async ({ page }) => {
     let sent = false;
@@ -1021,6 +1086,18 @@ test.describe('demo yearbook', () => {
     });
   }
 
+  test('the line typed in the demo is there to sign the real one with, once', async ({ page }) => {
+    await yearbook(page, { claim: CLAIM, signed: null }, ADDR);
+    await page.goto('/');
+    await demoOf(page).getByLabel('Your line (optional)').fill('defi was here');
+    await demoOf(page).getByRole('button', { name: 'Sign the demo with Adena' }).click();
+    // in tests a recap comes from a fixture, which the link doesn't name
+    await demoOf(page).getByRole('link', { name: 'Sign with my own card' }).evaluate((a: HTMLAnchorElement) => a.addEventListener('click', (e) => e.preventDefault(), { once: true }));
+    await demoOf(page).getByRole('link', { name: 'Sign with my own card' }).click();
+    await page.evaluate((u) => { (window as unknown as { next: { router: { push(u: string): void } } }).next.router.push(u); }, `/s1/${ADDR}?fixture=full#yearbook`);
+    await expect(page.getByRole('region', { name: 'Sign the Season 1 yearbook' }).getByLabel('Your line (optional)')).toHaveValue('defi was here');
+  });
+
   test("the demo's link opens the recap at the card to sign", async ({ page }) => {
     await yearbook(page, { claim: CLAIM, signed: null });
     await open(page, `/s1/${ADDR}?fixture=full#yearbook`);
@@ -1030,6 +1107,18 @@ test.describe('demo yearbook', () => {
 
 test.describe('yearbook', () => {
   const card = (page: Page) => page.getByRole('region', { name: 'Sign the Season 1 yearbook' });
+
+  test('the top of the recap leads to the card to sign, until it is signed', async ({ page }) => {
+    await yearbook(page, { claim: CLAIM, signed: null });
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    const link = page.getByRole('link', { name: 'Sign the Season 1 yearbook' });
+    await expect(link).toBeInViewport();
+    await link.click();
+    await expect(card(page).getByRole('button', { name: 'Sign with Adena' })).toBeInViewport();
+    await card(page).getByRole('button', { name: 'Sign with Adena' }).click();
+    await expect(card(page)).toContainText('Signed on chain as Realm Hopper.');
+    await expect(link).toHaveCount(0);
+  });
 
   test('signs the claim with Adena, on the yearbook chain, then shows the signature', async ({ page }) => {
     const counted: (string | null)[] = [];
