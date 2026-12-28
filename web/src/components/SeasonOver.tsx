@@ -51,7 +51,7 @@ export function SeasonOver({ season: d, personas }: { season: SeasonData; person
       <button type="button" className="gw-btn gw-lookback" onClick={() => setStory(true)}>{t.open(d.season)}</button>
       <dialog ref={dialog} className="gw-dialog gw-over" aria-labelledby={title}>
         <div className="gw-over-badges" aria-hidden="true">
-          {['collector', 'realm-hopper', 'builder', 'defi-pilot', 'validator'].map((id) => <PersonaMedal key={id} id={id} size={48} />)}
+          {['collector', 'realm-hopper', 'builder', 'defi-pilot', 'validator'].map((id) => <PersonaMedal key={id} id={id} size={72} />)}
         </div>
         <h2 id={title}>{t.title(d.season)}</h2>
         <p>{t.text(daysIn(d.season))}</p>
