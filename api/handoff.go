@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log/slog"
 	"os"
+	"strings"
 )
 
 // A deploy replaces the api's container, and the day's salt and hashes with it. The old process
@@ -16,6 +17,8 @@ type handoff struct {
 	Salt     string   `json:"salt"`
 	Seen     []string `json:"seen"`
 	LookedUp []string `json:"lookedUp"`
+	// what is known of each Seen, in its order: "kind source", or "" once active
+	Visitors []string `json:"visitors"`
 }
 
 // leave writes the day's visitor state for the next process. No file set: nothing is handed over.
@@ -28,7 +31,11 @@ func (s *stats) leave(file string) {
 	if s.day == "" { // no visit yet
 		return
 	}
-	b, err := json.Marshal(handoff{Day: s.day, Salt: hex.EncodeToString(s.salt[:]), Seen: hashes(s.seen), LookedUp: hashes(s.lookedUp)})
+	h := handoff{Day: s.day, Salt: hex.EncodeToString(s.salt[:]), Seen: hashes(s.seen), LookedUp: hashes(s.lookedUp)}
+	for _, k := range h.Seen {
+		h.Visitors = append(h.Visitors, s.seen[unhex(k)].String())
+	}
+	b, err := json.Marshal(h)
 	if err == nil {
 		err = os.WriteFile(file, b, 0o600)
 	}
@@ -60,10 +67,30 @@ func (s *stats) take(file string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	copy(s.salt[:], salt)
-	s.day, s.seen, s.lookedUp = h.Day, hashSet(h.Seen), hashSet(h.LookedUp)
+	s.day, s.seen, s.lookedUp = h.Day, map[[16]byte]*visitor{}, map[[16]byte]bool{}
+	for i, k := range h.Seen {
+		// a process from before active visitors left no more than the hash: it can't turn active today
+		v := &visitor{active: true}
+		if i < len(h.Visitors) {
+			if kind, source, ok := strings.Cut(h.Visitors[i], " "); ok {
+				v = &visitor{kind: kind, source: source}
+			}
+		}
+		s.seen[unhex(k)] = v
+	}
+	for _, k := range h.LookedUp {
+		s.lookedUp[unhex(k)] = true
+	}
 }
 
-func hashes(set map[[16]byte]bool) []string {
+func (v *visitor) String() string {
+	if v.active {
+		return ""
+	}
+	return v.kind + " " + v.source
+}
+
+func hashes[V any](set map[[16]byte]V) []string {
 	out := make([]string, 0, len(set))
 	for k := range set {
 		out = append(out, hex.EncodeToString(k[:]))
@@ -71,12 +98,10 @@ func hashes(set map[[16]byte]bool) []string {
 	return out
 }
 
-func hashSet(keys []string) map[[16]byte]bool {
-	set := make(map[[16]byte]bool, len(keys))
-	for _, k := range keys {
-		if b, err := hex.DecodeString(k); err == nil && len(b) == 16 {
-			set[[16]byte(b)] = true
-		}
+// unhex reads a hash back; one that isn't a hash gives the zero hash, which nobody has.
+func unhex(k string) (h [16]byte) {
+	if b, err := hex.DecodeString(k); err == nil {
+		copy(h[:], b)
 	}
-	return set
+	return h
 }

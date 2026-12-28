@@ -1,6 +1,8 @@
 package main
 
 import (
+	"encoding/hex"
+	"maps"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -229,5 +231,72 @@ func TestHandoffKeepsVisitorsCountedOnce(t *testing.T) {
 	s.hit(back, has)
 	if d := s.view().Days["2026-12-28"]; d.Visitors != 1 || s.salt == old {
 		t.Fatalf("next day %+v", d)
+	}
+}
+
+func TestActiveVisitorsLookedAround(t *testing.T) {
+	dir := t.TempDir()
+	left := filepath.Join(dir, "handoff.json")
+	now := time.Date(2026, 12, 29, 3, 0, 0, 0, time.UTC)
+	has := func(string) bool { return true }
+	start := func() *stats {
+		s := newStats(filepath.Join(dir, "stats.json"))
+		s.now = func() time.Time { return now }
+		s.take(left)
+		return s
+	}
+	from := func(ip, kind, ref string) hit { return hit{Kind: kind, Ref: ref, UA: testUA, IP: ip} }
+	check := func(s *stats, visitors, active int, sources map[string]int) {
+		t.Helper()
+		d := s.view().Days["2026-12-29"]
+		if d.Visitors != visitors || d.Active == nil || *d.Active != active || !maps.Equal(d.ActiveSources, sources) {
+			t.Fatalf("visitors %d, active %v by %v; want %d, %d by %v", d.Visitors, *d.Active, d.ActiveSources, visitors, active, sources)
+		}
+	}
+
+	s := start()
+	s.hit(from("1", "home", "t.co"), has)
+	s.hit(from("1", "home", ""), has) // a reload
+	s.hit(from("2", "home", ""), has)
+	check(s, 2, 0, map[string]int{})
+	s.hit(from("1", "personas", ""), has)
+	s.hit(from("1", "season", ""), has) // once a day, under the source they came from
+	s.hit(hit{Kind: "recap", Address: testAddr, Ref: "discord.com", UA: testUA, IP: "3"}, has)
+	s.hit(hit{Kind: "recap", Address: "g1nope", UA: testUA, IP: "4"}, has) // not an address
+	check(s, 4, 2, map[string]int{"x": 1, "discord": 1})
+
+	// a deploy: nobody turns active twice, and one who had only started still can
+	s.flush()
+	s.leave(left)
+	s = start()
+	s.hit(from("1", "privacy", ""), has)
+	s.hit(from("2", "home", ""), has)
+	check(s, 4, 2, map[string]int{"x": 1, "discord": 1})
+	s.hit(from("2", "season", ""), has)
+	check(s, 4, 3, map[string]int{"x": 1, "discord": 1, "direct": 1})
+}
+
+func TestActiveVisitorsStartWithTheirDay(t *testing.T) {
+	dir := t.TempDir()
+	file, left := filepath.Join(dir, "stats.json"), filepath.Join(dir, "handoff.json")
+	if err := os.WriteFile(file, []byte(`{"days":{"2026-12-27":{"visitors":17},"2026-12-28":{"visitors":1}}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	s := newStats(file)
+	s.now = func() time.Time { return time.Date(2026, 12, 28, 10, 0, 0, 0, time.UTC) }
+	id := func() [16]byte { return s.hash("visitor", "1", testUA) }
+	// what a process from before them leaves: the hashes alone
+	seen := id()
+	if err := os.WriteFile(left, []byte(`{"day":"2026-12-28","salt":"`+strings.Repeat("00", 32)+`","seen":["`+hex.EncodeToString(seen[:])+`"],"lookedUp":[]}`), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s.take(left)
+	s.hit(hit{Kind: "season", UA: testUA, IP: "1"}, nil)
+	d := s.view().Days
+	if d["2026-12-27"].Active != nil {
+		t.Fatal("a day before the count says 0 active, not that it wasn't counted")
+	}
+	if d["2026-12-28"].Visitors != 1 || *d["2026-12-28"].Active != 0 {
+		t.Fatalf("day %+v", d["2026-12-28"])
 	}
 }
