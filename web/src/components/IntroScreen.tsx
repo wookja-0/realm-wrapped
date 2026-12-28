@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { CONFIG } from '@/lib/config';
 import { track } from '@/lib/track';
@@ -139,7 +138,6 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
           {err
             ? <p id="gw-addr-note" role="alert" className="gw-home-note gw-home-err">{err}</p>
             : <p id="gw-addr-note" className="gw-home-note">{c.introSeveral}</p>}
-          <p className="gw-home-sample"><Link className="gw-ext" href="/sample">{c.seeSample} →</Link></p>
           <div className="gw-home-live">
             <SeasonCountdown season={season} final={final} />
             <LiveTicker onFinal={setFinal} />

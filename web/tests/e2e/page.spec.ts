@@ -818,8 +818,8 @@ test.describe('intro and empty', () => {
     await open(page, '/');
     const how = page.getByRole('region', { name: 'How it works' });
     await expect(how.getByRole('heading', { level: 3 })).toHaveText(['Enter an address', 'See the season', 'Share it, sign it']);
-    await expect(how.getByRole('link', { name: /See a sample recap/ })).toHaveAttribute('href', '/sample');
-    await page.getByRole('link', { name: 'See a sample recap →', exact: true }).click();
+    await expect(how.getByRole('link', { name: /A sample recap, from made-up activity/ })).toHaveAttribute('href', '/sample'); // the preview
+    await how.getByRole('link', { name: 'See a sample recap' }).click();
     await expect(page).toHaveURL('/sample');
     const pills = page.locator('.gw-pills:visible');
     await expect(pills).toContainText('A sample recap, from made-up activity.');

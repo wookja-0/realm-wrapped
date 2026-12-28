@@ -762,8 +762,6 @@ a.gw-acct:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .gw-or { font-size: 14px; color: var(--ink-3); }
 .gw-home-note { margin: 16px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
 .gw-home-err { color: var(--warn); font-weight: 700; }
-.gw-home-sample { margin: 14px 0 0; font-size: 16px; }
-.gw-home-sample .gw-ext { margin: 0; }
 .gw-hero-card .gw-link-btn { color: var(--link); }
 .gw-home-live { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 18px; min-height: 22px; margin-top: 26px; }
 .gw-home-live .gw-lookback { height: 38px; padding: 0 16px; border-radius: 999px; color: var(--accent); font-weight: 700; }
@@ -908,6 +906,7 @@ a.gw-acct:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .gw-how-n { flex: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 999px; background: var(--accent); color: #fff; font-size: 16px; font-weight: 800; }
 .gw-how-steps h3 { margin: 0; font-size: 19px; line-height: 36px; font-weight: 800; letter-spacing: -0.02em; }
 .gw-how-steps p { margin: 2px 0 0; font-size: 16px; line-height: 1.55; color: var(--ink-2); text-wrap: pretty; }
+.gw-how-sample { height: 52px; margin: 28px 0 0 52px; padding: 0 24px; border-radius: 999px; color: var(--accent); font-size: 16px; font-weight: 700; } /* in line with the steps' text */
 /* home: screenshots of a sample recap, in the visitor's theme */
 .gw-shots { display: block; color: inherit; text-decoration: none; }
 .gw-shots-stage { position: relative; padding-bottom: 64px; }

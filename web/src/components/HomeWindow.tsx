@@ -26,7 +26,7 @@ export function HomeWindow() {
           <Image className="gw-shot-dark" src={achDark} alt="" sizes="(max-width: 820px) 60vw, 260px" />
         </div>
       </div>
-      <p className="gw-shots-cap">{c.winCaption} <span className="gw-ext">{c.seeSample} →</span></p>
+      <p className="gw-shots-cap">{c.winCaption}</p>
     </Link>
   );
 }

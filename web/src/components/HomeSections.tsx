@@ -225,6 +225,7 @@ export function HowCard() {
             </Reveal>
           ))}
         </ol>
+        <Link href="/sample" className="gw-btn gw-how-sample">{c.seeSample}</Link>
       </div>
       <HomeWindow />
     </section>
