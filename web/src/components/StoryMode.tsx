@@ -1,122 +1,21 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { personaIn } from '@/lib/i18n';
-import { ACHIEVEMENT_ORDER, CAL_COLORS, earnedIds, fmt, storyIds, TIMING, weekLevel, xIntentUrl, type StoryId, type WrappedData } from '@/lib/wrapped';
+import { ACHIEVEMENT_ORDER, CAL_COLORS, earnedIds, fmt, storyIds, weekLevel, xIntentUrl, type StoryId, type WrappedData } from '@/lib/wrapped';
 import { XIcon } from './BrandIcons';
 import { Tilt } from './Tilt';
 import { useClock } from './HourlyChart';
 import { AchievementIcon, PersonaMedal, MetricIcon } from './PersonaIcon';
+import { Big, StoryPlayer } from './StoryPlayer';
 import { useCopy } from './useLocale';
 import { Logo, PathText } from './web';
 
-/**
- * Story mode: the recap as full-screen vertical cards, Spotify Wrapped style. Tap the right side for
- * the next card and the left for the previous, hold to pause, swipe, or use ←/→/Space and Esc. Each
- * card advances by itself after TIMING.slideMs; the last one stays. Progress runs on a timer (not a
- * CSS animation), so it keeps working under prefers-reduced-motion, where animations are cut short.
- */
+/** Story mode: an address's recap as a story. */
 export function StoryMode({ data, onClose, onDownload }: { data: WrappedData; onClose: () => void; onDownload?: () => void }) {
   const c = useCopy();
-  const ids = storyIds(data);
-  const [i, setI] = useState(0);
-  const [progress, setProgress] = useState(0); // 0–1 of the current card
-  const [paused, setPaused] = useState(false);
-  const dialog = useRef<HTMLDivElement>(null);
-  const elapsed = useRef(0); // ms into the current card, kept across a pause
-  const press = useRef<{ x: number; y: number; at: number; held: boolean; timer?: ReturnType<typeof setTimeout> } | null>(null);
-  const last = ids.length - 1;
-
-  const go = useCallback((n: number) => { elapsed.current = 0; setI(Math.min(last, Math.max(0, n))); setProgress(0); }, [last]);
-
-  // the timer: advance unless paused or on the last card
-  useEffect(() => {
-    if (paused || i === last) return;
-    let raf = 0;
-    let prev = performance.now();
-    const tick = (now: number) => {
-      elapsed.current += now - prev;
-      prev = now;
-      const p = elapsed.current / TIMING.slideMs;
-      if (p >= 1) return go(i + 1);
-      setProgress(p);
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [i, paused, last, go]);
-
-  // modal: focus in, no page scroll behind, focus back on close
-  useEffect(() => {
-    const before = document.activeElement as HTMLElement | null;
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    dialog.current?.focus();
-    return () => { document.body.style.overflow = overflow; before?.focus?.(); };
-  }, []);
-
-  const key = (e: KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); onClose(); }
-    else if (e.key === 'ArrowRight' || (e.key === ' ' && !(e.target as HTMLElement).closest('a,button'))) { e.preventDefault(); go(i + 1); }
-    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); }
-  };
-  const down = (e: PointerEvent) => {
-    if ((e.target as HTMLElement).closest('a,button')) return;
-    const p = { x: e.clientX, y: e.clientY, at: Date.now(), held: false } as NonNullable<typeof press.current>;
-    p.timer = setTimeout(() => { p.held = true; setPaused(true); }, TIMING.holdToPauseMs);
-    press.current = p;
-  };
-  const up = (e: PointerEvent) => {
-    const p = press.current;
-    press.current = null;
-    if (!p) return;
-    clearTimeout(p.timer);
-    if (p.held) { setPaused(false); return; } // a hold pauses; letting go resumes, without moving
-    const dx = e.clientX - p.x, dy = e.clientY - p.y;
-    if (Math.abs(dx) >= TIMING.swipeMinPx && Math.abs(dx) > Math.abs(dy)) return go(dx < 0 ? i + 1 : i - 1);
-    if (-dy >= TIMING.swipeUpMinPx) return go(i + 1);
-    if (Math.hypot(dx, dy) > TIMING.tapMaxMovePx) return;
-    const rect = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    go(e.clientX - rect.left < rect.width / 3 ? i - 1 : i + 1);
-  };
-
-  return (
-    <div
-      ref={dialog}
-      className="gw-story"
-      role="dialog"
-      aria-modal="true"
-      aria-label={c.story.label}
-      tabIndex={-1}
-      onKeyDown={key}
-    >
-      <div className="gw-story-card" onPointerDown={down} onPointerUp={up} onPointerCancel={() => { press.current = null; setPaused(false); }}>
-        <div className="gw-story-bars" aria-hidden="true">
-          {ids.map((id, n) => (
-            <span key={id}><i style={{ width: `${(n < i ? 1 : n === i ? (i === last ? 1 : progress) : 0) * 100}%` }} /></span>
-          ))}
-        </div>
-        <div className="gw-story-top">
-          <span className="gw-pixel-label" aria-live="polite">{i + 1} / {ids.length}{paused ? c.story.paused : ''}</span>
-          <button type="button" className="gw-story-close" onClick={onClose} aria-label={c.story.close}>×</button>
-        </div>
-        <div className="gw-story-body" key={ids[i]}>
-          <Slide id={ids[i]} data={data} onDownload={onDownload} />
-        </div>
-        <p className="gw-story-hint" aria-hidden="true">{c.story.hint}</p>
-      </div>
-    </div>
-  );
-}
-
-function Big({ value, label }: { value: string; label: string }) {
-  return (
-    <>
-      <div className="gw-story-num">{value}</div>
-      <p className="gw-story-label">{label}</p>
-    </>
-  );
+  return <StoryPlayer label={c.story.label} ids={storyIds(data)} slide={(id) => <Slide id={id as StoryId} data={data} onDownload={onDownload} />} onClose={onClose} />;
 }
 
 function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; onDownload?: () => void }) {

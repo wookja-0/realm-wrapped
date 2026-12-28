@@ -144,7 +144,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
             <Reveal>
               <div className="gw-pills">
                 <span className="gw-glass-pill">{seasonPill(season)}</span>
-                {data.final && <span className="gw-glass-pill gw-glass-pill-on">FINAL</span>}
+                {data.final && <span className="gw-glass-pill gw-glass-pill-on">{c.final}</span>}
                 {season && <SeasonCountdown season={season} final={data.final} />}
               </div>
             </Reveal>

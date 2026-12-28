@@ -38,7 +38,7 @@ function Spark() {
   );
 }
 
-export function IntroScreen(data: { season: SeasonData | null; personas: PersonasData | null; yearbook: ReactNode }) {
+export function IntroScreen(data: { season: SeasonData | null; personas: PersonasData | null; yearbook: ReactNode; over?: ReactNode }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const [addr, setAddr] = useState('');
@@ -144,6 +144,7 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
           <div className="gw-home-live">
             <SeasonCountdown season={season} final={final} />
             <LiveTicker onFinal={setFinal} />
+            {data.over}
           </div>
         </div>
       </div>

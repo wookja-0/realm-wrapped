@@ -43,7 +43,7 @@ export function SummaryExport({ vm }: { vm: SummaryVM }) {
           </div>
           <div style={{ display: 'flex', gap: 12 }}>
             <span style={{ padding: '12px 22px', borderRadius: 999, background: '#FFFFFF', border: `2px solid ${LINE}`, color: VIOLET, fontSize: 24, fontWeight: 800, letterSpacing: '0.05em' }}>{vm.seasonPill}</span>
-            {vm.final && <span style={{ padding: '12px 22px', borderRadius: 999, background: VIOLET, color: '#FFFFFF', fontSize: 24, fontWeight: 800, letterSpacing: '0.05em' }}>FINAL</span>}
+            {vm.final && <span style={{ padding: '12px 22px', borderRadius: 999, background: VIOLET, color: '#FFFFFF', fontSize: 24, fontWeight: 800, letterSpacing: '0.05em' }}>COMPLETE</span>}
           </div>
         </div>
 

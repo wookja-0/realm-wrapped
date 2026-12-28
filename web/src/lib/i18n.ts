@@ -34,7 +34,7 @@ const en = {
   dataAsOf: (d: string) => `Data as of ${d} · `, builtFrom: 'Built from public on-chain data', finalResults: 'Final results',
   updatedLive: 'Updated live', source: 'Source', noTrackers: 'No cookies or trackers', privacyLink: 'Privacy', unwrapAnother: 'Unwrap another address', full: 'FULL', short: 'SHORT',
   openOnGnoscan: (what: string) => `Open ${what} on Gnoscan`,
-  live: 'LIVE', final: 'FINAL', liveLabel: 'Live season stats', finalLabel: 'Final season stats',
+  live: 'LIVE', final: 'SEASON COMPLETE', liveLabel: 'Live season stats', finalLabel: 'Final season stats',
   addresses: (x: number) => `${fmt(x)} addresses`, transactions: (x: number) => `${fmt(x)} transactions`,
   block: (h: number) => `block #${fmt(h)}`, blockOnGnoscan: (h: number) => `Block ${fmt(h)} on Gnoscan`,
   countdown: countdownText,
@@ -42,7 +42,7 @@ const en = {
 
   // intro
   heroTop: (s: Season) => `gno.land Mainnet Season ${n(s)}`, heroMain: 'Unwrapped',
-  heroSubNumbers: (a: number, t: number) => `${fmt(a)} addresses and ${fmt(t)} transactions so far. Here's how the season went, and where yours fits in.`,
+  heroSubNumbers: (a: number, t: number) => `${fmt(a)} addresses and ${fmt(t)} transactions. Here's how the season went, and where yours fits in.`,
   heroSub: "Here's how the season went on gno.land mainnet, and where yours fits in.",
   addrPlaceholder: 'Paste a g1… address',
   bandAction: 'Find my season',
@@ -166,7 +166,7 @@ const en = {
 
   // achievements, arrival, timeline
   achievementsTitle: 'Achievements', allAchievements: 'All achievements ↗', newTag: 'NEW',
-  collected: (x: number, of: number) => `${x} / ${of}`, notEarned: 'not earned yet', achievementsOf: achievementsOfText,
+  collected: (x: number, of: number) => `${x} / ${of}`, notEarned: 'not earned', achievementsOf: achievementsOfText,
   rarity: (r: Rarity) => ({ legendary: 'Legendary', epic: 'Epic', rare: 'Rare', common: 'Common' })[r],
   rarityShare: (share: number) => `${sharePct(share)} of addresses`,
   personaShare: (share: number) => `${sharePct(share)} of addresses got this persona`,
@@ -317,6 +317,20 @@ const en = {
     outro: (shared: boolean, s: Season, final: boolean) => `That's ${shared ? 'their' : 'your'} Mainnet Season ${n(s)}${final ? '' : ' so far'}.`,
   },
 
+  // the look-back, once the season is over
+  lookBack: {
+    title: (s: Season) => `Season ${n(s)} is over`, text: (days: number) => `Look back at ${days} days of gno.land mainnet.`,
+    open: (s: Season) => `Look back at Season ${n(s)}`, recap: 'Look up my address',
+    start: 'gno.land mainnet opened.', startLine: (days: number, s: Season) => `${days} days later, Season ${n(s)} came to an end.`,
+    arrivals: (days: number) => `Over ${days} days`, arrivalsLabel: (x: number) => `${plural(x, 'address', 'addresses')} showed up`,
+    arrivalsPeak: (date: string, x: string) => `The biggest day for arrivals was ${date}, with ${x}.`,
+    txs: 'Together they sent', txsLabel: (x: number) => plural(x, 'transaction', 'transactions'),
+    txsPeak: (date: string, x: string) => `The busiest day was ${date}, with ${x}.`,
+    realm: 'The realm most of them used', realmLabel: (x: number) => `${plural(x, 'address', 'addresses')} called it`,
+    personas: 'Who they turned out to be', common: 'Most common', rare: 'Rarest',
+    outro: 'And how was yours?', outroLine: 'Your own season is one address away.', numbers: 'See all the numbers',
+  },
+
   // image download
   imagePersona: 'Your season persona', imageTopRealm: 'Top realm',
 };
@@ -414,13 +428,13 @@ const ko: Copy = {
   dataAsOf: (d) => `${d} 기준 · `, builtFrom: '공개 온체인 데이터로 만들었어요', finalResults: '최종 결과', updatedLive: '실시간 반영',
   noTrackers: '쿠키·추적 없음', privacyLink: '개인정보',
   source: '소스', unwrapAnother: '다른 주소 열어보기', full: '전체', short: '줄이기', openOnGnoscan: (w) => `Gnoscan에서 ${w} 열기`,
-  liveLabel: '실시간 시즌 통계', finalLabel: '시즌 최종 통계',
+  final: '시즌 종료', liveLabel: '실시간 시즌 통계', finalLabel: '시즌 최종 통계',
   addresses: (x) => `주소 ${fmt(x)}개`, transactions: (x) => `트랜잭션 ${fmt(x)}건`, block: (h) => `블록 #${fmt(h)}`, blockOnGnoscan: (h) => `Gnoscan에서 블록 ${fmt(h)} 보기`,
   countdown: (s, left) => (left === 0 ? `메인넷 시즌 ${n(s)} 마지막 날` : `메인넷 시즌 ${n(s)} 종료까지 ${fmt(left)}일`),
   date: koDate, short_: koShort, week: koWeek, month: (m) => `${m + 1}월`, badge: (t) => `${t} 배지`,
 
   heroTop: (s) => `gno.land 메인넷 시즌 ${n(s)}`, heroMain: '결산',
-  heroSubNumbers: (a, t) => `지금까지 주소 ${fmt(a)}개, 트랜잭션 ${fmt(t)}건. 이번 시즌이 어땠는지, 그 안에서 내 자리는 어디인지 확인해 보세요.`,
+  heroSubNumbers: (a, t) => `주소 ${fmt(a)}개, 트랜잭션 ${fmt(t)}건. 이번 시즌이 어땠는지, 그 안에서 내 자리는 어디인지 확인해 보세요.`,
   heroSub: 'gno.land 메인넷의 이번 시즌이 어땠는지, 그 안에서 내 자리는 어디인지 확인해 보세요.',
   addrPlaceholder: 'g1… 주소 붙여넣기',
   bandAction: '내 시즌 찾기',
@@ -470,6 +484,17 @@ const ko: Copy = {
   installAdena: 'Adena 설치', reloadPage: '페이지 새로고침', pasteAddress: '주소 직접 붙여넣기', copyPageLink: '이 페이지 링크 복사',
   or: '또는', adenaSteps: '순서',
 
+  lookBack: {
+    title: (s) => `시즌 ${n(s)}${'2459'.includes(n(s).slice(-1)) ? '가' : '이'} 끝났어요`, text: (days) => `gno.land 메인넷의 ${days}일을 돌아보세요.`,
+    open: (s) => `시즌 ${n(s)} 돌아보기`, recap: '내 주소로 확인하기',
+    start: 'gno.land 메인넷이 열렸어요', startLine: (days, s) => `${days}일의 여정 끝에 시즌 ${n(s)}${'2459'.includes(n(s).slice(-1)) ? '가' : '이'} 막을 내렸어요.`,
+    arrivals: (days) => `${days}일 동안`, arrivalsLabel: () => '개 주소가 찾아왔어요',
+    arrivalsPeak: (date, x) => `가장 많이 찾아온 날은 ${date}, 하루에 ${x}개였어요.`,
+    txs: '모두 함께 보낸', txsLabel: () => '건의 트랜잭션', txsPeak: (date, x) => `가장 붐빈 날은 ${date}, ${x}건이었어요.`,
+    realm: '가장 많은 주소가 쓴 렐름', realmLabel: () => '개 주소가 호출했어요',
+    personas: '누가 함께했을까', common: '가장 많은 페르소나', rare: '가장 드문 페르소나',
+    outro: '당신의 시즌은 어땠나요?', outroLine: '주소 하나면 내 시즌을 돌아볼 수 있어요.', numbers: '전체 숫자 보기',
+  },
   privacy: {
     title: 'Realm Wrapped가 아는 것',
     lede: '거의 없어요. 공개된 gno.land 체인 데이터를 읽어서 보여줄 뿐이에요. 계정도, 쿠키도, 추적 도구도 없어요.',
@@ -563,7 +588,7 @@ const ko: Copy = {
   glance: '시즌 한눈에 보기',
 
   achievementsTitle: '업적', allAchievements: '전체 업적 ↗', newTag: '새로 획득',
-  collected: (x, of) => `${x} / ${of}`, notEarned: '아직 못 얻음', achievementsOf: (x) => `업적 ${ACHIEVEMENT_ORDER.length}개 중 ${fmt(x)}개`,
+  collected: (x, of) => `${x} / ${of}`, notEarned: '못 얻음', achievementsOf: (x) => `업적 ${ACHIEVEMENT_ORDER.length}개 중 ${fmt(x)}개`,
   rarity: (r) => ({ legendary: '전설', epic: '영웅', rare: '희귀', common: '일반' })[r],
   rarityShare: (share) => `주소의 ${sharePct(share)}`,
   personaShare: (share) => `주소의 ${sharePct(share)}가 받은 페르소나`,

@@ -6,7 +6,7 @@ import { cardVm } from '../src/lib/summary';
 import { achievementIcon, achievementIconRows, artPaths, logoArt, PERSONA_COLORS, PERSONA_IDS, personaBadge, personaBadgeRows, personaColors, personaSymbolRows } from '../src/lib/art';
 import {
   ACHIEVEMENT_ORDER, arrivalText, CAL_COLORS, calendarDays, calendarMonths, builderHeadline, calendarWeeks, storyIds, compareRows, defiLines, governanceLines, realmUseText, successRate, successText, topPairText, countdownText, parseShareId, dayLevel, daysLeft, dayText, dayTxAction, daySeries, peakIndex, seasonDays, visitDiff, visitSnapshot, weekLevel, weekText, builderCards, fmtGas, timeline, gnoscanAccount, gnoscanRealm, gnoscanTx, personaRankText, personaRuleText, personaWhy, rankTopPct, shareLink, sharePost, X_MAX, xLength, fuelLine, gasPerTx, isEmpty, ogRankCard, realmShortName,
-  slideIds, summaryRank, truncMid, validate, weekRange, type WrappedData,
+  daysIn, lookBackPersonas, peakDay, weekSums, slideIds, summaryRank, truncMid, validate, weekRange, type WrappedData,
   adenaOutcome, walletEnv, rarityOf, sharePct, seasonShares, earnedIds, achievementsOfText, combine, pagerSlots, parseAddresses, realmOrderLine, realmOrderText, walletsHref,
   chronotype, chronotypeLine, hasClock, hourText, localHours, nextUp, progressText, tzLabel, tzShift,
 } from '../src/lib/wrapped';
@@ -635,5 +635,22 @@ describe('artPaths', () => {
       expect(drawn).toEqual(art.rows);
       expect(paths.length).toBe(new Set(art.rows.flat().filter((c) => c !== 'transparent')).size);
     }
+  });
+});
+
+describe('season look-back', () => {
+  const season = { id: 's1', start: '2026-09-12', end: '2026-12-31' };
+  it('counts the days, the weeks and the peak', () => {
+    expect(daysIn(season)).toBe(111);
+    expect(weekSums([1, 1, 1, 1, 1, 1, 1, 5, 2])).toEqual([7, 7]);
+    expect(peakDay([3, 9, 9], season)).toEqual({ date: '2026-09-13', value: 9 });
+    expect(peakDay([0, 0], season)).toBeNull();
+  });
+  it('compares the most common persona with the rarest one somebody got', () => {
+    const of = (counts: Record<string, number>) => ({ season, dataAsOf: '', addresses: 0, personas: Object.entries(counts).map(([id, count]) => ({ id, count, title: id, line: '', rule: { kind: 'fallback' } })) }) as unknown as Parameters<typeof lookBackPersonas>[0];
+    const r = lookBackPersonas(of({ builder: 319, validator: 50, 'first-steps': 2586, 'player-one': 0 }));
+    expect([r?.common.id, r?.rare.id]).toEqual(['first-steps', 'validator']);
+    expect(lookBackPersonas(of({ builder: 3 }))).toBeNull();
+    expect(lookBackPersonas(null)).toBeNull();
   });
 });

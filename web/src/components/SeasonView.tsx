@@ -40,7 +40,7 @@ export function SeasonView({ data, loading }: { data: SeasonData | null; loading
         <Reveal delay={200}>
           <div className="gw-pills gw-pills-meta">
             <Pill>{data ? seasonPill(data.season) : 'MAINNET SEASON'}</Pill>
-            {data?.final && <Pill style={{ background: 'var(--c-coral)', color: '#0A0F2E' }}>FINAL</Pill>}
+            {data?.final && <Pill style={{ background: 'var(--c-coral)', color: '#0A0F2E' }}>{c.final}</Pill>}
             {data && <SeasonCountdown season={data.season} final={data.final} />}
           </div>
         </Reveal>

@@ -9,7 +9,7 @@ interface Live { addresses: number; transactions: number; height: number; final?
 
 /**
  * "LIVE · 5,029 addresses · 176,031 transactions · block #915,947", refreshed every 5s. Hidden until
- * the first read. Once the season is over: "FINAL · … transactions" (the chain goes on; the season's
+ * the first read. Once the season is over: "SEASON COMPLETE · … transactions" (the chain goes on; the season's
  * numbers don't, so no block number).
  */
 export function LiveTicker({ onFinal }: { onFinal?: (final: boolean) => void }) {
@@ -42,7 +42,7 @@ export function LiveTicker({ onFinal }: { onFinal?: (final: boolean) => void }) 
     return (
       <p className="gw-live" role="status" aria-live="off" aria-label={c.finalLabel}>
         <span className="gw-live-dot gw-live-dot-final" aria-hidden="true" />
-        <span className="gw-pixel-label" style={{ color: 'var(--accent)' }}>FINAL</span>
+        <span className="gw-pixel-label" style={{ color: 'var(--accent)' }}>{c.final}</span>
         <span>{c.addresses(live.addresses)}</span>
         <span>{c.transactions(live.transactions)}</span>
       </p>

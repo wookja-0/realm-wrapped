@@ -52,7 +52,7 @@ export function CombinedView({ wallets }: { wallets: Wallet[] }) {
         <Reveal delay={200}>
           <div className="gw-pills gw-pills-meta">
             <Pill>{seasonPill(season)}</Pill>
-            {d.final && <Pill style={{ background: 'var(--c-coral)', color: '#0A0F2E' }}>FINAL</Pill>}
+            {d.final && <Pill style={{ background: 'var(--c-coral)', color: '#0A0F2E' }}>{c.final}</Pill>}
             <SeasonCountdown season={season} final={d.final} />
           </div>
         </Reveal>

@@ -93,7 +93,7 @@ export const zh: Copy = {
   dataAsOf: (d) => `数据截至 ${d} · `, builtFrom: '基于公开链上数据生成', finalResults: '最终结果',
   updatedLive: '实时更新', source: '源代码', noTrackers: '无 Cookie、无追踪', privacyLink: '隐私', unwrapAnother: '查看其他地址', full: '完整', short: '精简',
   openOnGnoscan: (w) => `在 Gnoscan 打开 ${w}`,
-  live: 'LIVE', final: 'FINAL', liveLabel: '实时赛季数据', finalLabel: '赛季最终数据',
+  live: 'LIVE', final: '赛季结束', liveLabel: '实时赛季数据', finalLabel: '赛季最终数据',
   addresses: (x) => `${fmt(x)} 个地址`, transactions: (x) => `${fmt(x)} 笔交易`,
   block: (h) => `区块 #${fmt(h)}`, blockOnGnoscan: (h) => `在 Gnoscan 查看区块 ${fmt(h)}`,
   countdown: (s, left) => (left === 0 ? `主网第 ${n(s)} 赛季最后一天` : `距主网第 ${n(s)} 赛季结束还有 ${fmt(left)} 天`),
@@ -101,7 +101,7 @@ export const zh: Copy = {
 
   // intro
   heroTop: (s) => `gno.land 主网第 ${n(s)} 赛季`, heroMain: '回顾',
-  heroSubNumbers: (a, t) => `到目前为止共 ${fmt(a)} 个地址、${fmt(t)} 笔交易。看看这个赛季过得怎么样，你又处在什么位置。`,
+  heroSubNumbers: (a, t) => `共 ${fmt(a)} 个地址、${fmt(t)} 笔交易。看看这个赛季过得怎么样，你又处在什么位置。`,
   heroSub: '看看 gno.land 主网这个赛季过得怎么样，你又处在什么位置。',
   addrPlaceholder: '粘贴 g1… 地址',
   bandAction: '查看我的赛季',
@@ -152,6 +152,17 @@ export const zh: Copy = {
   or: '或', adenaSteps: '步骤',
 
   // privacy page
+  lookBack: {
+    title: (s) => `第 ${n(s)} 赛季结束了`, text: (days) => `回顾 gno.land 主网的 ${days} 天。`,
+    open: (s) => `回顾第 ${n(s)} 赛季`, recap: '用我的地址查看',
+    start: 'gno.land 主网上线了', startLine: (days, s) => `${days} 天之后，第 ${n(s)} 赛季落下帷幕。`,
+    arrivals: (days) => `${days} 天里`, arrivalsLabel: () => '个地址来过',
+    arrivalsPeak: (date, x) => `来得最多的一天是 ${date}，有 ${x} 个地址。`,
+    txs: '大家一共发送了', txsLabel: () => '笔交易', txsPeak: (date, x) => `最热闹的一天是 ${date}，有 ${x} 笔。`,
+    realm: '最多地址使用的 Realm', realmLabel: () => '个地址调用过',
+    personas: '都有谁来过', common: '最常见的角色', rare: '最稀有的角色',
+    outro: '你的赛季过得怎么样？', outroLine: '只需一个地址，就能回顾你的赛季。', numbers: '查看全部数据',
+  },
   privacy: {
     title: 'Realm Wrapped 知道你的什么',
     lede: '很少。它只读取公开的 gno.land 链上数据并展示给你。没有账号，没有 Cookie，也没有追踪器。',
@@ -252,7 +263,7 @@ export const zh: Copy = {
 
   // achievements, arrival, timeline
   achievementsTitle: '成就', allAchievements: '全部成就 ↗', newTag: '新获得',
-  collected: (x, of) => `${x} / ${of}`, notEarned: '尚未获得', achievementsOf: (x) => `${ACHIEVEMENT_ORDER.length} 个成就中已获得 ${fmt(x)} 个`,
+  collected: (x, of) => `${x} / ${of}`, notEarned: '未获得', achievementsOf: (x) => `${ACHIEVEMENT_ORDER.length} 个成就中已获得 ${fmt(x)} 个`,
   rarity: (r) => ({ legendary: '传说', epic: '史诗', rare: '稀有', common: '普通' })[r],
   rarityShare: (share) => `${sharePct(share)} 的地址拥有`,
   personaShare: (share) => `${sharePct(share)} 的地址获得此角色`,

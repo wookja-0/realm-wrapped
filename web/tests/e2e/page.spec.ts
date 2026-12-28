@@ -57,11 +57,11 @@ test.describe('recap page', () => {
 
   test('a final recap says so; a live one says it updates', async ({ page }) => {
     await open(page, `/s1/${ADDR}?fixture=whale`); // final: true
-    await expect(page.locator('.gw-pills')).toContainText('FINAL');
+    await expect(page.locator('.gw-pills')).toContainText('SEASON COMPLETE');
     await expect(page.locator('.gw-countdown')).toHaveCount(0); // no countdown once final
     await expect(page.locator('footer')).toContainText('Data as of 2026-12-31 · Built from public on-chain data · Final results');
     await open(page, `/s1/${ADDR}?fixture=full`);
-    await expect(page.locator('.gw-pills')).not.toContainText('FINAL');
+    await expect(page.locator('.gw-pills')).not.toContainText('SEASON COMPLETE');
     await expect(page.locator('footer')).toContainText('Updated live');
   });
 
@@ -959,6 +959,51 @@ async function yearbook(page: Page, status: object, account = ADDR, tx: object =
     };
   }, [account, tx] as const);
 }
+
+test.describe('season look-back', () => {
+  const HOME = '/?fixture=season-over';
+  const over = (page: Page) => page.getByRole('dialog', { name: 'Season 1 is over' });
+  const story = (page: Page) => page.getByRole('dialog', { name: 'Look back at Season 1' });
+
+  test('says the season is over once, and plays it as a story that ends at your own recap', async ({ page }) => {
+    await open(page, HOME);
+    await over(page).getByRole('button', { name: 'Look back at Season 1' }).click();
+    await expect(over(page)).toBeHidden();
+    await expect(story(page)).toContainText('gno.land mainnet opened.');
+    expect(await story(page).boundingBox()).toEqual({ x: 0, y: 0, width: 1440, height: 900 }); // the whole screen, not the hero card it's opened from
+    expect(await page.evaluate(() => !!document.elementFromPoint(300, 20)?.closest('.gw-story'))).toBe(true); // over the nav too
+    await expect(story(page)).toContainText('111 days later, Season 1 came to an end.');
+    for (const text of ['addresses showed up', 'Together they sent', 'gno.land/r/gnoland/wugnot', 'Most common', 'And how was yours?']) {
+      await page.keyboard.press('ArrowRight');
+      await expect(story(page)).toContainText(text);
+    }
+    await story(page).getByRole('button', { name: 'Look up my address' }).click();
+    await expect(story(page)).toHaveCount(0);
+    await expect(page.getByLabel('Wallet address')).toBeFocused();
+
+    await open(page, HOME); // the next visit: no dialog, the button is still there
+    await expect(page.getByRole('button', { name: 'Look back at Season 1' })).toBeVisible();
+    await expect(over(page)).toBeHidden();
+  });
+
+  test('the dialog goes straight to the address field, and closes with Escape', async ({ page }) => {
+    await open(page, HOME);
+    await over(page).getByRole('button', { name: 'Look up my address' }).click();
+    await expect(page.getByLabel('Wallet address')).toBeFocused();
+    await page.evaluate(() => localStorage.clear());
+    await open(page, HOME);
+    await expect(over(page)).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(over(page)).toBeHidden();
+  });
+
+  test('nothing of it while the season runs', async ({ page }) => {
+    await open(page, '/');
+    await expect(page.getByRole('button', { name: 'Unwrap' })).toBeVisible();
+    await expect(over(page)).toHaveCount(0);
+    await expect(page.getByRole('button', { name: 'Look back at Season 1' })).toHaveCount(0);
+  });
+});
 
 test.describe('demo yearbook', () => {
   test('anyone can sign the demo season from the no-activity screen, and sees the entry', async ({ page }) => {
