@@ -196,6 +196,8 @@ export const es: Copy = {
     : ['El anuario de la Temporada 1 se ha firmado ', fmt(x), x === 1 ? ' vez, verificada on-chain.' : ' veces, cada una verificada on-chain.'],
   ybOpenRealm: 'Ver el anuario en gnoweb',
   demoTitle: 'Prueba a firmar el anuario', demoSign: 'Firmar la demo con Adena', demoSigned: 'Firmaste el anuario de demostración.',
+  demoOwn: (persona) => `Tienes una tarjeta de la Temporada 1: ${persona}`, demoOwnOpen: 'Firmar con mi tarjeta', demoOwnSkip: 'Firmar la demo igualmente',
+  demoOwnLede: 'Esta dirección tuvo actividad en la Temporada 1, así que puede firmar el anuario de verdad con la tarjeta de su propio resumen.',
   demoLede: '¿Sin actividad en la Temporada 1? El anuario tiene una temporada de demostración abierta: fírmala con cualquier dirección de Adena y mira cómo el mismo realm deja tu línea en la cadena.',
   howTitle: 'Tu temporada, y después tu firma',
   howText: 'Abre tu resumen con tu actividad real en la mainnet, compártelo sin tu dirección y firma el anuario. La cadena verifica tu perfil antes de aceptar tu línea.',
@@ -227,7 +229,7 @@ export const es: Copy = {
     sections: [
       ['Sin cookies ni rastreadores', 'El sitio no crea cookies ni carga scripts de analítica, anuncios u otros scripts de terceros. Tu navegador solo habla con este sitio; las fuentes y los íconos también se sirven desde aquí.'],
       ['Solo datos públicos de la cadena', 'Los resúmenes se arman con el indexador público de transacciones de gno.land: las mismas transacciones que cualquiera puede ver en Gnoscan. Una dirección que pegues solo se usa para buscar su resumen.'],
-      ['Tu billetera Adena', 'Conectar Adena le pide a Adena una sola cosa: tu dirección. El sitio nunca le pide a Adena firmar ni enviar nada, y puedes desconectarlo cuando quieras desde los sitios conectados de Adena.'],
+      ['Tu billetera Adena', 'Conectar Adena le pide a Adena una sola cosa: tu dirección. Solo le pide firmar cuando pulsas un botón que lo dice (el anuario, la demo, un asiento en el salón), y Adena te muestra antes la transacción. Puedes desconectarlo cuando quieras desde los sitios conectados de Adena.'],
       ['Enlaces para compartir', 'Un enlace para compartir lleva un ID aleatorio, no tu dirección, y el resumen detrás de él deja fuera lo que apunta directamente a tu dirección: hashes de transacciones, tu orden exacto de llegada y la actividad día por día. Sus números siguen siendo datos públicos, así que alguien con empeño podría cruzarlos con la cadena. La página de varias billeteras es distinta: su enlace incluye las direcciones, así que compártelo solo si de verdad quieres.'],
       ['En tu navegador', 'Tu idioma y los números de "Desde tu última visita" se guardan en el almacenamiento local de tu navegador. Nunca salen de tu dispositivo, y se borran al eliminar los datos del sitio.'],
       ['Conteo de visitas', 'Para ver cómo se usa el sitio, el servidor suma cada visita a los totales de ese día: la página, el sitio que te trajo (como X o Discord), si es teléfono o computadora, el idioma del navegador, el país (obtenido de tu dirección IP con la base de datos gratuita de DB-IP) y botones como Descargar carta, además de cómo terminó una firma (firmada, cancelada o fallida). Una segunda visita el mismo día se reconoce con un código hecho a partir de tu dirección IP y tu navegador, que cambia cada día y solo está en memoria, nunca en disco. Solo se conservan los totales: ninguna dirección IP, dirección de billetera ni dato del navegador.'],

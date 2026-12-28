@@ -986,6 +986,46 @@ test.describe('demo yearbook', () => {
     await demo.getByRole('button', { name: 'Take a seat with Adena' }).click();
     await expect(demo).toContainText("You're at the bar.");
   });
+
+  const demoOf = (page: Page) => page.getByRole('region', { name: 'Try signing the yearbook' });
+  const sentTx = (page: Page) => page.evaluate(() => (window as unknown as { adenaTx?: { messages: { value: { func: string; args: string[] } }[] } }).adenaTx?.messages[0].value);
+
+  test('an address with a Season 1 card hears about it before paying for the demo, and can still sign the demo', async ({ page }) => {
+    await yearbook(page, { claim: { ...CLAIM, persona: 'builder' }, signed: null });
+    await page.goto('/');
+    const demo = demoOf(page);
+    await demo.getByLabel('Your line (optional)').fill('just looking');
+    await demo.getByRole('button', { name: 'Sign the demo with Adena' }).click();
+    await expect(demo.getByRole('group', { name: 'You have a Season 1 card: Builder' })).toBeFocused();
+    await expect(demo.getByRole('link', { name: 'Sign with my own card' })).toHaveAttribute('href', `/s1/${ADDR}#yearbook`);
+    expect(await sentTx(page)).toBeUndefined(); // nothing was sent to Adena yet
+
+    await demo.getByRole('button', { name: 'Sign the demo anyway' }).click();
+    await expect(demo).toContainText('Signed the demo yearbook.');
+    expect(await sentTx(page)).toMatchObject({ func: 'SignDemo', args: ['just looking'] });
+    await expect(demo.getByRole('link', { name: 'Sign with my own card' })).toBeVisible(); // still on offer
+  });
+
+  for (const [name, reply] of [
+    ['has signed Season 1 already', { json: { claim: CLAIM, signed: 'realm-hopper' } }],
+    ["can't be checked", { status: 503, json: { error: 'unavailable' } }],
+  ] as const) {
+    test(`an address that ${name} goes straight to the demo`, async ({ page }) => {
+      await yearbook(page, {});
+      await page.route('**/api/claim/**', (r) => r.fulfill(reply));
+      await page.goto('/');
+      await demoOf(page).getByRole('button', { name: 'Sign the demo with Adena' }).click();
+      await expect(demoOf(page)).toContainText('Signed the demo yearbook.');
+      await expect(demoOf(page).getByRole('link', { name: 'Sign with my own card' })).toHaveCount(0);
+      expect(await sentTx(page)).toMatchObject({ func: 'SignDemo' });
+    });
+  }
+
+  test("the demo's link opens the recap at the card to sign", async ({ page }) => {
+    await yearbook(page, { claim: CLAIM, signed: null });
+    await open(page, `/s1/${ADDR}?fixture=full#yearbook`);
+    await expect(page.getByRole('region', { name: 'Sign the Season 1 yearbook' }).getByRole('button', { name: 'Sign with Adena' })).toBeInViewport();
+  });
 });
 
 test.describe('yearbook', () => {

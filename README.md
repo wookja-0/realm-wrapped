@@ -98,7 +98,7 @@ gnoweb's own forms on these pages print `gnokey` commands; with Adena, sign and 
 | Nobody can sign with another address's recap | The realm builds the leaf from the caller's address ([`Sign`](gno/r/wrapped/v3/wrapped.gno)); `TestSignRejectsAnotherAddressesProof` replays one address's proof from another, `TestSignRejectsOtherNumbers` changes a number. |
 | The root is the one mainnet gives | The [season's page](https://gno.land/r/g1qe24fyqlcuswu2lsc7sanzyfd2dfkja7eg5t4k/wrapped/v1:s1) shows the root and its mainnet block (2272192, 5,675 addresses); `wrapped root 2272192` rebuilds it from the public indexer ([Check the root](#check-the-root)). We did, on another machine, and got the same root. |
 | The recap numbers come from mainnet | The batch reads `gnoland-1` through the public [tx-indexer](https://github.com/gnolang/tx-indexer); every day on a recap's calendar links its transactions on [Gnoscan](https://gnoscan.io). |
-| Activity so far | Mainnet, live since 2026-12-14: one Season 1 signature (block 2279234), one lounge seat and one demo signature (block 2279266), all from the author's personal wallet through the site. Onyx has the same from the author, plus the demo video's throwaway wallet at the lounge bar. Any other is someone trying it. |
+| Activity so far | Mainnet, live since 2026-12-14: one Season 1 signature (block 2279234), one lounge seat and one demo signature (block 2279266) from the author's personal wallet, through the site. The first visitor signed the demo on 2026-12-28 (block 2581328). Onyx has the same from the author, plus the demo video's throwaway wallet at the lounge bar. Any other is someone trying it. |
 
 ## What it is
 
@@ -317,7 +317,7 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
 | Lounge | 7: tables of nine, the bar, strangers turned away, the host |
 | batch (Go) | 25, including the Merkle tree against the realm's test vectors |
 | api (Go) | 13 |
-| web | 133 Vitest and 98 Playwright end-to-end tests, including signing with a stubbed Adena, a chain that doesn't answer, and a phone-sized layout |
+| web | 133 Vitest and 102 Playwright end-to-end tests, including signing with a stubbed Adena, a chain that doesn't answer, and a phone-sized layout |
 
 CI runs all of it on every pull request, the realms against gno master. The whole flow also ran on a
 local chain: posting a root from the batch's own claim snapshot, signing, refused forgeries, the
