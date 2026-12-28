@@ -4,13 +4,13 @@ import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
 import { CONFIG } from '@/lib/config';
 import { track } from '@/lib/track';
-import { ADDRESS_FIELD, adenaOutcome, ADDRESS_RE, parseAddresses, WALLETS_MAX, walletEnv, walletsHref, type AdenaResponse, type PersonasData, type SeasonData, type WalletEnv } from '@/lib/wrapped';
+import { ADDRESS_FIELD, adenaOutcome, ADDRESS_RE, parseAddresses, WALLETS_MAX, walletEnv, walletsHref, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
 import { personaBadge } from '@/lib/art';
 import { GnolandMark } from './EcosystemLinks';
 import { PixelImg } from './pixel';
-import { CardSet, Closing, Crowd, HowCard, SeasonNumbers, TopRealms } from './HomeSections';
+import { Closing, HowCard } from './HomeSections';
 import { LiveTicker } from './LiveTicker';
 import { SeasonCountdown } from './SeasonCountdown';
 import { useCopy } from './useLocale';
@@ -38,7 +38,8 @@ function Spark() {
   );
 }
 
-export function IntroScreen(data: { season: SeasonData | null; personas: PersonasData | null; yearbook: ReactNode; over?: ReactNode }) {
+/** `sections`, `yearbook` and `over` need the season's data or the chain, so the page streams them in. */
+export function IntroScreen({ sections, yearbook, over }: { sections: ReactNode; yearbook: ReactNode; over: ReactNode }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const [addr, setAddr] = useState('');
@@ -141,18 +142,15 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
           <div className="gw-home-live">
             <SeasonCountdown season={season} final={final} />
             <LiveTicker onFinal={setFinal} />
-            {data.over}
+            {over}
           </div>
         </div>
       </div>
 
       <main className="gw-main gw-home">
         <HowCard />
-        {data.season && <SeasonNumbers season={data.season} />}
-        {data.personas && <CardSet personas={data.personas} />}
-        {data.season && <TopRealms season={data.season} />}
-        {data.personas && <Crowd season={data.season} personas={data.personas} />}
-        {data.yearbook}
+        {sections}
+        {yearbook}
         <div className="gw-hs gw-demo-home"><DemoSign /></div>
         <Closing onAction={toForm} />
       </main>
