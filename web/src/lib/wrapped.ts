@@ -656,6 +656,10 @@ export const daySeries = (values: number[], s: Season, dataAsOf: string): DayVal
     return { date, value, future: date > dataAsOf };
   });
 
+/** The home page at its address field, for every "find mine" link: the field takes the focus and nothing opens over it. */
+export const ADDRESS_FIELD = 'gw-addr';
+export const FIND_HREF = `/#${ADDRESS_FIELD}`;
+
 /** How many days the season has, both ends included. */
 export const daysIn = (s: Season) => Math.round((Date.parse(s.end) - Date.parse(s.start)) / 864e5) + 1;
 /** A daily series summed by week from its first day (the last week may be short). */

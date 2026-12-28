@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createLimiter } from '../src/lib/limiter';
-import { cardVm } from '../src/lib/summary';
+import { cardVm, exportVm } from '../src/lib/summary';
 import { achievementIcon, achievementIconRows, artPaths, logoArt, PERSONA_COLORS, PERSONA_IDS, personaBadge, personaBadgeRows, personaColors, personaSymbolRows } from '../src/lib/art';
 import {
   ACHIEVEMENT_ORDER, arrivalText, CAL_COLORS, calendarDays, calendarMonths, builderHeadline, calendarWeeks, storyIds, compareRows, defiLines, governanceLines, realmUseText, successRate, successText, topPairText, countdownText, parseShareId, dayLevel, daysLeft, dayText, dayTxAction, daySeries, peakIndex, seasonDays, visitDiff, visitSnapshot, weekLevel, weekText, builderCards, fmtGas, timeline, gnoscanAccount, gnoscanRealm, gnoscanTx, personaRankText, personaRuleText, personaWhy, rankTopPct, shareLink, sharePost, X_MAX, xLength, fuelLine, gasPerTx, isEmpty, ogRankCard, realmShortName,
@@ -653,4 +653,10 @@ describe('season look-back', () => {
     expect(lookBackPersonas(of({ builder: 3 }))).toBeNull();
     expect(lookBackPersonas(null)).toBeNull();
   });
+});
+
+it('the summary image carries one season tag: its dates, then that it is complete', () => {
+  const d = JSON.parse(readFileSync(path.join(__dirname, '../fixtures/full.json'), 'utf8')) as WrappedData;
+  expect(exportVm(d).seasonPill).toBe('MAINNET S1 / SEP 12 - DEC 31');
+  expect(exportVm({ ...d, final: true }).seasonPill).toBe('SEASON 1 · COMPLETE');
 });

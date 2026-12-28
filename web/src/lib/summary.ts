@@ -35,7 +35,7 @@ export function exportVm(d: WrappedData, c: Copy = COPY.en): SummaryVM {
   const season = validSeason(d);
   const top = d.topRealms?.[0];
   return {
-    seasonPill: seasonPill(season),
+    seasonPill: season && d.final ? `SEASON ${season.id.replace(/^s/i, '').toUpperCase()} · COMPLETE` : seasonPill(season),
     final: d.final,
     persona: personaIn(c, d.persona) ?? { id: '', title: '', line: '' },
     stats: summaryStats(d, c),

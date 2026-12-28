@@ -383,7 +383,7 @@ export const ja: Copy = {
 
   // share
   shareTitle: 'あなたのWrappedをシェア', shareToX: 'Xでシェア', copyDiscord: 'Discord用にコピー', copyLink: 'リンクをコピー',
-  downloadImage: '画像を保存', shareHint: 'リンクと画像にアドレスが表示されることはありません。',
+  downloadImage: 'まとめ画像を保存', shareHint: 'リンクと画像にアドレスが表示されることはありません。',
   copied: 'コピーしました。Discordに貼り付けてください', linkCopied: 'リンクをコピーしました', copyFailed: 'コピーできませんでした', saved: (f) => `${f}を保存しました`,
   saveFailed: '画像を保存できませんでした', sharePost: jaSharePost,
   getYourOwn: 'あなたのRealm Wrappedを作る', unwrapOwn: '自分のを開く',

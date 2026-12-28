@@ -965,7 +965,11 @@ a.gw-acct:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .gw-recap-card .gw-rank-pos { background: var(--accent-soft); border: 1px solid transparent; color: var(--accent); }
 .gw-recap-card .gw-rank-top { color: var(--ink); }
 .gw-recap-card .gw-rank-by, .gw-recap-card .gw-flip-hint { color: var(--ink-3); }
-.gw-story-play { margin-top: 26px; }
+.gw-recap-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.gw-recap-actions .gw-story-play { margin-top: 0; }
+.gw-recap-sign { height: 60px; padding: 0 24px; border-radius: 999px; color: var(--accent); font-size: 16px; font-weight: 700; }
+#yearbook { scroll-margin-top: 96px; }
+#gw-addr { scroll-margin-top: 45vh; } /* a link to it leaves the title in view */
 
 .gw-medal { position: relative; display: inline-flex; flex: none; align-items: center; justify-content: center; border-radius: 999px; }
 .gw-medal img { filter: drop-shadow(var(--px) var(--px) 0 rgba(11,16,32,0.22)); }

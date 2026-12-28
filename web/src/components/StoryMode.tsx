@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { personaIn } from '@/lib/i18n';
-import { ACHIEVEMENT_ORDER, CAL_COLORS, earnedIds, fmt, storyIds, weekLevel, xIntentUrl, type StoryId, type WrappedData } from '@/lib/wrapped';
+import { FIND_HREF, ACHIEVEMENT_ORDER, CAL_COLORS, earnedIds, fmt, storyIds, weekLevel, xIntentUrl, type StoryId, type WrappedData } from '@/lib/wrapped';
 import { XIcon } from './BrandIcons';
 import { Tilt } from './Tilt';
 import { useClock } from './HourlyChart';
@@ -138,7 +138,7 @@ function Slide({ id, data: d, onDownload }: { id: StoryId; data: WrappedData; on
           </div>
         )}
         {d.shared ? (
-          <Link className="gw-btn gw-btn-primary gw-btn-lg" href="/">{c.unwrapOwn}</Link>
+          <Link className="gw-btn gw-btn-primary gw-btn-lg" href={FIND_HREF}>{c.unwrapOwn}</Link>
         ) : (
           <div className="gw-story-actions">
             <a className="gw-btn gw-btn-x gw-btn-lg" href={xIntentUrl(d, c.sharePost)} target="_blank" rel="noopener"><XIcon size={18} /> {c.shareToX}</a>

@@ -233,7 +233,7 @@ const en = {
 
   // share
   shareTitle: 'Share your Wrapped', shareToX: 'Share to X', copyDiscord: 'Copy for Discord', copyLink: 'Copy link',
-  downloadImage: 'Download image', shareHint: 'The link and images never show your address.',
+  downloadImage: 'Download summary', shareHint: 'The link and images never show your address.',
   copied: 'Copied — paste it in Discord', linkCopied: 'Link copied', copyFailed: "Couldn't copy", saved: (f: string) => `Saved ${f}`,
   saveFailed: "Couldn't save the image", sharePost,
   getYourOwn: 'Get your own Realm Wrapped', unwrapOwn: 'Unwrap your own',
@@ -675,7 +675,7 @@ const ko: Copy = {
       .filter(([x]) => x).map(([x, label]) => ({ value: `${fmt(x!)}회`, label }));
   },
 
-  shareTitle: '나의 Wrapped 공유하기', shareToX: 'X에 공유', copyDiscord: '디스코드용 복사', copyLink: '링크 복사', downloadImage: '이미지 저장',
+  shareTitle: '나의 Wrapped 공유하기', shareToX: 'X에 공유', copyDiscord: '디스코드용 복사', copyLink: '링크 복사', downloadImage: '요약 이미지 저장',
   shareHint: '링크와 이미지에는 주소가 절대 나오지 않아요.', copied: '복사했어요. 디스코드에 붙여넣으세요', linkCopied: '링크를 복사했어요',
   copyFailed: '복사하지 못했어요', saved: (f) => `${f} 저장했어요`, saveFailed: '이미지를 저장하지 못했어요', sharePost: koSharePost,
   getYourOwn: '나의 Realm Wrapped 만들기', unwrapOwn: '내 것 열어보기',

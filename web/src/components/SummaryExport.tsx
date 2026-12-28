@@ -4,7 +4,7 @@ import { PixelImg } from './pixel';
 
 /** Display-ready strings for the 1080x1920 "Download image" frame (built like SummaryCard's). */
 export interface SummaryVM {
-  seasonPill: string;
+  seasonPill: string; // the season's dates, or "SEASON 1 · COMPLETE" once it's over
   final?: boolean;
   copy?: { persona: string; topRealm: string; footer: string }; // in the visitor's language
   persona: Persona;
@@ -39,12 +39,10 @@ export function SummaryExport({ vm }: { vm: SummaryVM }) {
         <div style={{ position: 'absolute', top: 56, left: 64, right: 64, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
             <PixelImg art={logoArt(2)} />
-            <span style={{ fontSize: 40, fontWeight: 800, letterSpacing: '-0.03em' }}>Realm Wrapped</span>
+            <span style={{ fontSize: 40, fontWeight: 800, letterSpacing: '-0.03em', whiteSpace: 'nowrap' }}>Realm Wrapped</span>
           </div>
-          <div style={{ display: 'flex', gap: 12 }}>
-            <span style={{ padding: '12px 22px', borderRadius: 999, background: '#FFFFFF', border: `2px solid ${LINE}`, color: VIOLET, fontSize: 24, fontWeight: 800, letterSpacing: '0.05em' }}>{vm.seasonPill}</span>
-            {vm.final && <span style={{ padding: '12px 22px', borderRadius: 999, background: VIOLET, color: '#FFFFFF', fontSize: 24, fontWeight: 800, letterSpacing: '0.05em' }}>COMPLETE</span>}
-          </div>
+          {/* one tag: a second one wraps the row */}
+          <span style={{ padding: '12px 22px', borderRadius: 999, ...(vm.final ? { background: VIOLET, border: `2px solid ${VIOLET}`, color: '#FFFFFF' } : { background: '#FFFFFF', border: `2px solid ${LINE}`, color: VIOLET }), fontSize: 24, fontWeight: 800, letterSpacing: '0.05em', whiteSpace: 'nowrap' }}>{vm.seasonPill}</span>
         </div>
 
         <div style={{ position: 'absolute', top: 150, left: 0, right: 0, display: 'flex', justifyContent: 'center' }}>

@@ -3,7 +3,7 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { CONFIG } from '@/lib/config';
 import { adenaOutcome, shortAddress, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
-import { MESSAGE_MAX, messageLength, signMsg, signOutcome, yearbookUrl, type AdenaTxResponse, type YearbookStatus } from '@/lib/yearbook';
+import { keepDraft, MESSAGE_MAX, messageLength, readDraft, signMsg, signOutcome, yearbookUrl, type AdenaTxResponse, type YearbookStatus } from '@/lib/yearbook';
 import { ending, track, type SignStep } from '@/lib/track';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
@@ -45,11 +45,14 @@ function signedOnChain(season: string, address: string, stop: { done: boolean })
  * snapshot hasn't got the address (and it hasn't signed), or when the status can't be read. When the
  * chain doesn't answer, it says so and holds the Sign button, asking again every 30s until it does.
  */
-export function YearbookCard({ season, address, titleOf }: { season: string; address: string; titleOf: (persona: string) => string }) {
+export function YearbookCard({ season, address, titleOf, onSignable }: {
+  season: string; address: string; titleOf: (persona: string) => string; onSignable?: (yes: boolean) => void; // it has a card here to sign
+}) {
   const c = useCopy();
   const id = useId();
   const [status, setStatus] = useState<YearbookStatus | null>(null);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(readDraft);
+  useEffect(() => keepDraft(''), []);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [help, setHelp] = useState<{ kind: AdenaHelpKind; env: WalletEnv } | null>(null);
@@ -76,6 +79,8 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
 
   const claim = status?.claim;
   const shown = !!claim || !!status?.signed;
+  const signable = !!claim && !status?.signed;
+  useEffect(() => onSignable?.(signable), [signable, onSignable]);
   // A link to #yearbook (the demo's) lands here, but the card isn't on the page until its status is.
   useEffect(() => {
     if (shown && window.location.hash === '#yearbook') document.getElementById('yearbook')?.scrollIntoView({ block: 'center' });

@@ -3,7 +3,7 @@
 import { useRef } from 'react';
 import Link from 'next/link';
 import { personaIn } from '@/lib/i18n';
-import { ACHIEVEMENT_ORDER, CAL_COLORS, compareRows, weekLevel, type WrappedData } from '@/lib/wrapped';
+import { FIND_HREF, ACHIEVEMENT_ORDER, CAL_COLORS, compareRows, weekLevel, type WrappedData } from '@/lib/wrapped';
 import { CompareForm } from './CompareForm';
 import { useSpotlight } from './Spotlight';
 import { AchievementIcon, PersonaMedal } from './PersonaIcon';
@@ -112,7 +112,7 @@ export function CompareView({ a, b }: { a: WrappedData; b: WrappedData }) {
         </section>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 20, marginTop: 28 }}>
-          <Link href="/" className="gw-btn gw-btn-primary gw-btn-lg">{c.unwrapOwn}</Link>
+          <Link href={FIND_HREF} className="gw-btn gw-btn-primary gw-btn-lg">{c.unwrapOwn}</Link>
         </div>
       </main>
       <Footer dataAsOf={a.dataAsOf} final={a.final} />

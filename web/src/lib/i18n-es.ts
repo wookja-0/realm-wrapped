@@ -469,7 +469,7 @@ export const es: Copy = {
 
   // share
   shareTitle: 'Comparte tu Wrapped', shareToX: 'Compartir en X', copyDiscord: 'Copiar para Discord', copyLink: 'Copiar enlace',
-  downloadImage: 'Descargar imagen', shareHint: 'El enlace y las imágenes nunca muestran tu dirección.',
+  downloadImage: 'Descargar resumen', shareHint: 'El enlace y las imágenes nunca muestran tu dirección.',
   copied: 'Copiado: pégalo en Discord', linkCopied: 'Enlace copiado', copyFailed: 'No se pudo copiar', saved: (f) => `Se guardó ${f}`,
   saveFailed: 'No se pudo guardar la imagen', sharePost: esSharePost,
   getYourOwn: 'Consigue tu propio Realm Wrapped', unwrapOwn: 'Abre el tuyo',

@@ -377,7 +377,7 @@ export const zh: Copy = {
 
   // share
   shareTitle: '分享你的 Wrapped', shareToX: '分享到 X', copyDiscord: '复制到 Discord', copyLink: '复制链接',
-  downloadImage: '下载图片', shareHint: '链接和图片都不会显示你的地址。',
+  downloadImage: '下载总结图', shareHint: '链接和图片都不会显示你的地址。',
   copied: '已复制，去 Discord 粘贴吧', linkCopied: '链接已复制', copyFailed: '复制失败', saved: (f) => `已保存 ${f}`,
   saveFailed: '图片保存失败', sharePost: zhSharePost,
   getYourOwn: '生成你自己的 Realm Wrapped', unwrapOwn: '拆开你的',

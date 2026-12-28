@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { createPortal } from 'react-dom';
-import { daysIn, fmt, lookBackPersonas, peakDay, PERSONA_TITLES, weekSums, type PersonasData, type SeasonData } from '@/lib/wrapped';
+import { ADDRESS_FIELD, daysIn, fmt, lookBackPersonas, peakDay, PERSONA_TITLES, weekSums, type PersonasData, type SeasonData } from '@/lib/wrapped';
 import { MetricIcon, PersonaMedal } from './PersonaIcon';
 import { Big, StoryPlayer } from './StoryPlayer';
 import { useCopy } from './useLocale';
@@ -24,6 +24,7 @@ export function SeasonOver({ season: d, personas }: { season: SeasonData; person
   const title = useId();
 
   useEffect(() => {
+    if (window.location.hash === `#${ADDRESS_FIELD}`) return; // came to look up an address: not now, on a later visit
     try {
       if (localStorage.getItem(SEEN) === d.season.id) return;
       localStorage.setItem(SEEN, d.season.id);
@@ -39,7 +40,7 @@ export function SeasonOver({ season: d, personas }: { season: SeasonData; person
     setStory(false);
     // after the dialog or the story has put the focus back
     setTimeout(() => {
-      const el = document.getElementById('gw-addr');
+      const el = document.getElementById(ADDRESS_FIELD);
       el?.scrollIntoView({ block: 'center' });
       el?.focus({ preventScroll: true });
     });
