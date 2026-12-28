@@ -21,6 +21,9 @@ import (
 // the salt and the hashes to the next process in memory (handoff.go), so nobody counts twice; after
 // a crash the day starts a new salt, and may count a returning visitor again.
 //
+// Of the visitors, the active ones looked around: a recap, or pages of two kinds in the day. For that
+// each hash keeps its first page's kind and source, in the same memory, until it turns active.
+//
 // Days are Korean dates (midnight in Seoul), the operator's day; before 2026-12-27 they were UTC dates.
 //
 //	POST /internal/hit     a page view, from the web's proxy
@@ -62,6 +65,15 @@ type statDay struct {
 	EmptyLookups int            `json:"emptyLookups"` // ...of an address with no recap
 	Addresses    int            `json:"addresses"`    // distinct addresses looked up
 	Events       map[string]int `json:"events"`
+	// visitors who looked around (visitor.active), and by source; absent on days before they were counted
+	Active        *int           `json:"active,omitempty"`
+	ActiveSources map[string]int `json:"activeSources,omitempty"`
+}
+
+// visitor is what the day remembers of one hash: its first page's kind and source, until it is active.
+type visitor struct {
+	kind, source string
+	active       bool
 }
 
 // statHour is one hour of api traffic: requests, 5xx and latency.
@@ -83,7 +95,7 @@ type stats struct {
 	dirty    bool
 	day      string // the Korean date the salt and the sets below belong to
 	salt     [32]byte
-	seen     map[[16]byte]bool
+	seen     map[[16]byte]*visitor
 	lookedUp map[[16]byte]bool
 	started  time.Time
 	now      func() time.Time
@@ -119,16 +131,19 @@ func (s *stats) today() *statDay {
 	if d != s.day {
 		s.day = d
 		_, _ = rand.Read(s.salt[:])
-		s.seen, s.lookedUp = map[[16]byte]bool{}, map[[16]byte]bool{}
+		s.seen, s.lookedUp = map[[16]byte]*visitor{}, map[[16]byte]bool{}
 	}
 	if s.days[d] == nil {
 		s.days[d] = &statDay{}
 	}
 	t := s.days[d]
-	for _, m := range []*map[string]int{&t.Views, &t.Sources, &t.Devices, &t.Langs, &t.Countries, &t.Events} {
+	for _, m := range []*map[string]int{&t.Views, &t.Sources, &t.Devices, &t.Langs, &t.Countries, &t.Events, &t.ActiveSources} {
 		if *m == nil { // a new day, or one saved before the field existed
 			*m = map[string]int{}
 		}
+	}
+	if t.Active == nil {
+		t.Active = new(int)
 	}
 	return t
 }
@@ -163,10 +178,14 @@ func (s *stats) hit(h hit, hasRecap func(string) bool) {
 	defer s.mu.Unlock()
 	d := s.today()
 	d.Views[h.Kind]++
-	if v := s.hash("visitor", h.IP, h.UA); !s.seen[v] {
-		s.seen[v] = true
+	recap := h.Kind == "recap" && addressRE.MatchString(h.Address)
+	id := s.hash("visitor", h.IP, h.UA)
+	v := s.seen[id]
+	if v == nil {
+		v = &visitor{kind: h.Kind, source: source(h.Kind, h.Ref)}
+		s.seen[id] = v
 		d.Visitors++
-		d.Sources[source(h.Kind, h.Ref)]++
+		d.Sources[v.source]++
 		d.Devices[map[bool]string{true: "mobile", false: "desktop"}[mobileRE.MatchString(h.UA)]]++
 		d.Langs[lang(h.Lang)]++
 		cc := s.country(h.IP)
@@ -175,7 +194,12 @@ func (s *stats) hit(h hit, hasRecap func(string) bool) {
 		}
 		d.Countries[cc]++
 	}
-	if h.Kind == "recap" && addressRE.MatchString(h.Address) {
+	if !v.active && (recap || h.Kind != v.kind) { // the same page again isn't looking around
+		v.active = true
+		*d.Active++
+		d.ActiveSources[v.source]++
+	}
+	if recap {
 		d.Lookups++
 		if !hasRecap(h.Address) {
 			d.EmptyLookups++
