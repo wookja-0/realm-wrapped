@@ -38,8 +38,8 @@ function Spark() {
   );
 }
 
-/** `sections`, `yearbook` and `over` need the season's data or the chain, so the page streams them in. */
-export function IntroScreen({ sections, yearbook, over }: { sections: ReactNode; yearbook: ReactNode; over: ReactNode }) {
+/** `sections`, `yearbook`, `over` and `cost` need the season's data or the chain, so the page streams them in. */
+export function IntroScreen({ sections, yearbook, over, cost }: { sections: ReactNode; yearbook: ReactNode; over: ReactNode; cost: ReactNode }) {
   const router = useRouter();
   const hydrated = useHydrated();
   const [addr, setAddr] = useState('');
@@ -151,7 +151,7 @@ export function IntroScreen({ sections, yearbook, over }: { sections: ReactNode;
         <HowCard />
         {sections}
         {yearbook}
-        <div className="gw-hs gw-demo-home"><DemoSign /></div>
+        <div className="gw-hs gw-demo-home"><DemoSign cost={cost} /></div>
         <Closing onAction={toForm} />
       </main>
       <Footer final={final} />

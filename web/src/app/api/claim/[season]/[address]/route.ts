@@ -1,4 +1,4 @@
-import { signedPersona } from '@/lib/chain';
+import { depositsHeld, signedPersona } from '@/lib/chain';
 import { FIXTURES_ENABLED, getClaim } from '@/lib/data';
 import { limited, limits } from '@/lib/rateLimit';
 import { ADDRESS_RE } from '@/lib/wrapped';
@@ -18,10 +18,10 @@ export async function GET(req: Request, { params }: RouteContext<'/api/claim/[se
   if (FIXTURES_ENABLED) return Response.json({ claim: null, signed: null } satisfies YearbookStatus);
   // Our api is needed for the card; the chain isn't: when the chain doesn't answer, the card still shows,
   // says so and holds signing until it does.
-  const [claim, signed] = await Promise.allSettled([getClaim(season, address), signedPersona(season, address)]);
+  const [claim, signed, held] = await Promise.allSettled([getClaim(season, address), signedPersona(season, address), depositsHeld()]);
   if (claim.status === 'rejected') return Response.json({ error: 'unavailable' }, { status: 503 });
   const body: YearbookStatus = signed.status === 'fulfilled'
-    ? { claim: claim.value, signed: signed.value }
+    ? { claim: claim.value, signed: signed.value, ...(!claim.value && !signed.value && { unlisted: true }), ...(held.status === 'fulfilled' && held.value && { held: true }) }
     : { claim: claim.value, signed: null, chain: 'down' };
   return Response.json(body, { headers: { 'Cache-Control': 'no-store' } });
 }

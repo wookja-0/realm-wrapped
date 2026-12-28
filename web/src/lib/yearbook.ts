@@ -21,8 +21,9 @@ export interface Claim {
 
 /** /api/claim's answer: the snapshot entry (null when the snapshot hasn't got the address) and the
  *  persona the address signed with on chain (null until it signs). `chain: 'down'` when the chain
- *  didn't answer, so `signed` is unknown (null) and signing waits. */
-export interface YearbookStatus { claim: Claim | null; signed: string | null; chain?: 'down' }
+ *  didn't answer, so `signed` is unknown (null) and signing waits. `unlisted`: it hasn't signed and can't
+ *  yet, as it became active after the snapshot. `held`: the chain keeps deposits for now (depositsHeld). */
+export interface YearbookStatus { claim: Claim | null; signed: string | null; chain?: 'down'; unlisted?: true; held?: true }
 
 /** The realm's limit, in characters (it counts runes, as [...s] does). */
 export const MESSAGE_MAX = 140;

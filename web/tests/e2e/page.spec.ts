@@ -1239,6 +1239,40 @@ test.describe('yearbook', () => {
     await expect(card(page).getByRole('button', { name: 'Sign with Adena' })).toBeEnabled();
   });
 
+  test('an address that came after the list reads when it can sign, and can try the demo', async ({ page }) => {
+    await yearbook(page, { claim: null, signed: null, unlisted: true });
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await expect(card(page)).toContainText("This wallet isn't on the signing list yet");
+    await expect(card(page).getByRole('button')).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Sign the Season 1 yearbook' })).toHaveCount(0); // nothing to jump to and sign
+    await card(page).getByRole('link', { name: 'Try the demo signature' }).click();
+    await expect(page).toHaveURL(/\/#demo$/);
+    const demo = page.getByRole('region', { name: 'Try signing the yearbook' });
+    await expect(demo).toBeInViewport();
+    // the season's sections, which tests have no data for, arrive above it later
+    const grow = () => page.evaluate(() => { const d = document.createElement('div'); d.style.height = '3000px'; document.querySelector('.gw-home')!.prepend(d); });
+    await grow();
+    await expect(demo).toBeInViewport();
+    await page.mouse.wheel(0, -4000); // the visitor's own scroll is left alone
+    await expect(demo).not.toBeInViewport();
+    await grow();
+    await page.waitForTimeout(300);
+    await expect(demo).not.toBeInViewport();
+  });
+
+  test('while the chain keeps deposits, neither a signer nor a signature is promised one back', async ({ page }) => {
+    await yearbook(page, { claim: CLAIM, signed: null, held: true });
+    await open(page, `/s1/${ADDR}?fixture=full`);
+    await expect(card(page)).toContainText("taking your signature back doesn't return the deposit");
+    await expect(card(page)).not.toContainText('a storage deposit that returns to you');
+    await expect(card(page).getByRole('button', { name: 'Sign with Adena' })).toBeEnabled();
+    await page.unroute('**/api/claim/**');
+    await yearbook(page, { claim: CLAIM, signed: 'realm-hopper', held: true });
+    await page.reload();
+    await expect(card(page)).toContainText('Signed on chain as');
+    await expect(card(page)).toContainText("taking your signature back doesn't return the deposit");
+  });
+
   test('no claim for the address: no card', async ({ page }) => {
     await yearbook(page, { claim: null, signed: null });
     await open(page, `/s1/${ADDR}?fixture=full`);
