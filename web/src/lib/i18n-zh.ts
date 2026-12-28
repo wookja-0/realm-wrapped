@@ -383,8 +383,8 @@ export const zh: Copy = {
   downloadImage: '下载总结图', shareHint: '链接和图片都不会显示你的地址。',
   copied: '已复制，去 Discord 粘贴吧', linkCopied: '链接已复制', copyFailed: '复制失败', saved: (f) => `已保存 ${f}`,
   saveFailed: '图片保存失败', sharePost: zhSharePost,
-  getYourOwn: '生成你自己的 Realm Wrapped', unwrapOwn: '拆开你的',
-  sharedLede: (s) => `有人和你分享了 TA 在 gno.land 主网第 ${n(s)} 赛季的回顾。粘贴你的地址或连接 Adena，拆开你自己的。`,
+  getYourOwn: '生成你自己的 Realm Wrapped', unwrapOwn: '用我的地址查看',
+  sharedLede: (s) => `有人和你分享了 TA 在 gno.land 主网第 ${n(s)} 赛季的回顾。粘贴你的地址或连接 Adena，看看你自己的赛季。`,
   shareCardAlt: (title, x) => `分享卡片：${title}，${fmt(x)} 笔交易`,
 
   // since your last visit

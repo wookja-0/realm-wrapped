@@ -684,8 +684,8 @@ const ko: Copy = {
   shareTitle: '나의 Wrapped 공유하기', shareToX: 'X에 공유', copyDiscord: '디스코드용 복사', copyLink: '링크 복사', downloadImage: '요약 이미지 저장',
   shareHint: '링크와 이미지에는 주소가 절대 나오지 않아요.', copied: '복사했어요. 디스코드에 붙여넣으세요', linkCopied: '링크를 복사했어요',
   copyFailed: '복사하지 못했어요', saved: (f) => `${f} 저장했어요`, saveFailed: '이미지를 저장하지 못했어요', sharePost: koSharePost,
-  getYourOwn: '나의 Realm Wrapped 만들기', unwrapOwn: '내 것 열어보기',
-  sharedLede: (s) => `누군가 gno.land 메인넷 시즌 ${n(s)}을 공유했어요. 주소를 붙여넣거나 Adena를 연결해서 내 것도 열어보세요.`,
+  getYourOwn: '나의 Realm Wrapped 만들기', unwrapOwn: '내 주소로 확인하기',
+  sharedLede: (s) => `누군가 gno.land 메인넷 시즌 ${n(s)}을 공유했어요. 주소를 붙여넣거나 Adena를 연결해서 내 시즌도 확인해 보세요.`,
   shareCardAlt: (title, x) => `공유 카드: ${title}, 트랜잭션 ${fmt(x)}건`,
 
   sinceVisit: (since) => `지난 방문(${since}) 이후`, sinceVisitRegion: '지난 방문 이후', dismiss: '닫기',
@@ -710,7 +710,7 @@ const ko: Copy = {
   },
   visitDate: (iso) => koShort(new Date(iso).toISOString().slice(0, 10)),
 
-  compareFriend: '친구와 비교하기: 친구의 공유 링크를 붙여넣으세요', compareMine: '내 것도 있나요? 이 결과와 비교해 보세요',
+  compareFriend: '친구와 비교하기: 친구의 공유 링크를 붙여넣으세요', compareMine: '내 리캡도 있나요? 이 결과와 비교해 보세요',
   theirLink: '친구의 공유 링크', yourLink: '내 공유 링크', compare: '비교',
   compareErr: '공유 링크가 아닌 것 같아요. /s/ 뒤에 12자 ID가 붙은 주소예요.', compareTitle: '두 결과를 나란히',
   compareLede: (s) => `gno.land 메인넷 시즌 ${n(s)}, 공유 링크 두 개로 비교했어요. 두 주소 모두 드러나지 않아요.`,

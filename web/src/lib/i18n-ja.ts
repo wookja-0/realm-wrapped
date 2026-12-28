@@ -389,7 +389,7 @@ export const ja: Copy = {
   downloadImage: 'まとめ画像を保存', shareHint: 'リンクと画像にアドレスが表示されることはありません。',
   copied: 'コピーしました。Discordに貼り付けてください', linkCopied: 'リンクをコピーしました', copyFailed: 'コピーできませんでした', saved: (f) => `${f}を保存しました`,
   saveFailed: '画像を保存できませんでした', sharePost: jaSharePost,
-  getYourOwn: 'あなたのRealm Wrappedを作る', unwrapOwn: '自分のを開く',
+  getYourOwn: 'あなたのRealm Wrappedを作る', unwrapOwn: '自分のアドレスで見る',
   sharedLede: (s) => `誰かがgno.landの${sn(s)}をシェアしました。アドレスを貼り付けるかAdenaを接続して、あなたのシーズンも開いてみましょう。`,
   shareCardAlt: (title, x) => `シェアカード: ${title}、トランザクション${fmt(x)}件`,
 
