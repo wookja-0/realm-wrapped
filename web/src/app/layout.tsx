@@ -7,6 +7,7 @@ import '@fontsource/jetbrains-mono/600.css';
 import '@fontsource/jetbrains-mono/700.css';
 import './globals.css';
 import { CONFIG } from '@/lib/config';
+import { LOCALES } from '@/lib/i18n';
 
 export const metadata: Metadata = {
   metadataBase: new URL(CONFIG.SHARE_BASE_URL),
@@ -23,9 +24,15 @@ export const viewport: Viewport = {
 };
 
 // Before first paint: gw-js (scroll-reveal content starts hidden without a flash; without JS nothing
-// is hidden) and the theme (the visitor's choice from the toggle, else the OS), so neither flashes.
+// is hidden), the theme (the visitor's choice from the toggle, else the OS) and the language (their
+// choice from the menu, else the first of the browser's languages the site speaks, else English), so
+// none of them flashes. The server renders English: for another language the page waits, up to a second,
+// until it's in that language (gw-lang-wait in globals.css).
 const BOOT = "var d=document.documentElement;d.classList.add('gw-js');try{var t=localStorage.getItem('rw-theme');}catch(e){}"
-  + "d.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');";
+  + "d.dataset.theme=t==='light'||t==='dark'?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');"
+  + `var L=${JSON.stringify(LOCALES)},l;try{l=localStorage.getItem('gw-lang');}catch(e){}`
+  + "if(L.indexOf(l)<0)l=(navigator.languages||[navigator.language||'']).map(function(x){return x.toLowerCase().split('-')[0];}).filter(function(x){return L.indexOf(x)>=0;})[0]||'en';"
+  + "d.dataset.lang=l;if(l!=='en')d.classList.add('gw-lang-wait');";
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (

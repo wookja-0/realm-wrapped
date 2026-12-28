@@ -1,7 +1,26 @@
 import { describe, expect, it } from 'vitest';
-import { sourceRef } from '../src/proxy';
+import { classify, isPageView, sourceRef } from '../src/proxy';
 
 const HOST = 'realmwrapped.wookjin.cloud';
+
+describe('classify', () => {
+  it('counts the sample recap as its own page, not as a recap', () => {
+    expect(classify('/sample')).toEqual({ kind: 'sample' });
+    expect(classify('/s1/nothing')).toEqual({ kind: 'other' });
+  });
+});
+
+describe('isPageView', () => {
+  const view = (dest: string, site: string) => isPageView(new Headers({ 'sec-fetch-dest': dest, 'sec-fetch-site': site }));
+  it('counts a page opened and a link followed on the site, nothing else', () => {
+    expect(view('document', 'none')).toBe(true);
+    expect(view('document', 'cross-site')).toBe(true);
+    expect(view('empty', 'same-origin')).toBe(true);
+    expect(view('empty', 'cross-site')).toBe(false);
+    expect(view('image', 'same-origin')).toBe(false);
+    expect(isPageView(new Headers())).toBe(false);
+  });
+});
 
 describe('sourceRef', () => {
   it('takes another site’s referrer', () => {

@@ -808,11 +808,45 @@ test.describe('intro and empty', () => {
     await page.getByLabel('Wallet address').fill('not-an-address');
     await page.getByRole('button', { name: 'Unwrap' }).click();
     await expect(page.getByRole('alert').filter({ hasText: 'address' })).toContainText("doesn't look like a gno.land address");
-    await page.getByRole('button', { name: 'Active wallet' }).click();
+    await page.getByLabel('Wallet address').fill(ADDR);
     await page.getByRole('button', { name: 'Unwrap' }).click();
     await expect(page).toHaveURL(new RegExp(`/s1/${ADDR}`));
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Realm Hopper$/);
   });
+
+  test('no address at hand: the home page says what to do and opens a sample recap, which leads back to the field', async ({ page }) => {
+    await open(page, '/');
+    const how = page.getByRole('region', { name: 'How it works' });
+    await expect(how.getByRole('heading', { level: 3 })).toHaveText(['Enter an address', 'See the season', 'Share it, sign it']);
+    await expect(how.getByRole('link', { name: /A sample recap, from made-up activity/ })).toHaveAttribute('href', '/sample'); // the preview
+    await how.getByRole('link', { name: 'See a sample recap' }).click();
+    await expect(page).toHaveURL('/sample');
+    const pills = page.locator('.gw-pills:visible');
+    await expect(pills).toContainText('A sample recap, from made-up activity.');
+    await expect(page.locator('.gw-persona-title:visible')).toHaveText('Realm Hopper');
+    await expect(page.locator('#share:visible')).not.toContainText('Someone shared');
+    // the calendar a visitor's own recap has, day by day; its days don't open, as there's no address behind them
+    const cal = page.getByRole('region', { name: 'Calendar' }).filter({ visible: true });
+    await expect(cal).toContainText('Your season, day by day');
+    await expect(cal.locator('.gw-cal-readout')).toHaveText('Hover, or use the arrow keys');
+    // nobody's recap: nothing to sign, no address, no other recap to compare with
+    await expect(page.locator('#yearbook:visible, .gw-compare-form:visible')).toHaveCount(0);
+    expect(await page.locator('main:visible').innerText()).not.toMatch(/g1[a-z0-9]{4}/);
+    await page.locator('.gw-recap-actions:visible').getByRole('link', { name: 'Unwrap your own' }).click();
+    await expect(page).toHaveURL('/#gw-addr');
+    await expect(page.locator('#gw-addr:visible')).toBeFocused();
+  });
+
+  for (const lang of ['en', 'ko', 'ja', 'zh', 'es']) {
+    test(`the home page and the sample fit a phone (${lang})`, async ({ page }) => {
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.addInitScript((l) => localStorage.setItem('gw-lang', l), lang);
+      for (const url of ['/', '/sample']) {
+        await open(page, url);
+        expect(await overflowing(page), url).toEqual([]);
+      }
+    });
+  }
 
   test('Connect Adena without the extension: install it, then reload; or paste an address', async ({ page }) => {
     await open(page, '/');
@@ -850,13 +884,10 @@ test.describe('Korean', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   });
 
-  test('a Korean browser still starts in English; once switched, the story and the share post are Korean', async ({ browser }) => {
+  test('a Korean browser starts in Korean: the recap, the story and the share post', async ({ browser }) => {
     const ctx = await browser.newContext({ locale: 'ko-KR', viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
     await open(page, `/s1/${ADDR}?fixture=full`);
-    await expect(page.getByRole('heading', { level: 1 })).toHaveText(/Realm Hopper$/);
-    await page.getByRole('button', { name: 'Language: English' }).click();
-    await page.getByRole('button', { name: '한국어' }).click();
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(/렐름 호퍼$/);
     expect(await overflowing(page)).toEqual([]);
     const x = page.getByRole('link', { name: 'X에 공유' }).first();
@@ -1240,16 +1271,33 @@ test.describe('privacy', () => {
 });
 
 test.describe('other languages', () => {
-  for (const locale of ['ko-KR', 'ja-JP', 'zh-CN', 'es-MX']) {
-    test(`a ${locale} browser still starts in English`, async ({ browser }) => {
+  // kok (Konkani) isn't ko, and the site has no French
+  for (const [locale, lang, unwrap] of [
+    ['ko-KR', 'ko', '열어보기'], ['ja-JP', 'ja', '開く'], ['zh-CN', 'zh-Hans', '拆开看看'], ['es-MX', 'es', 'Abrir'], ['fr-FR', 'en', 'Unwrap'], ['kok-IN', 'en', 'Unwrap'],
+  ]) {
+    test(`a ${locale} browser starts in ${lang}`, async ({ browser }) => {
       const ctx = await browser.newContext({ locale });
       const page = await ctx.newPage();
       await open(page, '/');
-      await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-      await expect(page.getByRole('button', { name: 'Unwrap', exact: true })).toBeVisible();
+      await expect(page.locator('html')).toHaveAttribute('lang', lang);
+      await expect(page.getByRole('button', { name: unwrap, exact: true })).toBeVisible();
       await ctx.close();
     });
   }
+  test('the first of the browser’s languages the site speaks; a pick from the menu wins over it', async ({ browser }) => {
+    const ctx = await browser.newContext({ locale: 'fr-FR' });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => Object.defineProperty(navigator, 'languages', { get: () => ['fr-FR', 'ko-KR', 'en'] }));
+    await open(page, '/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
+    await page.getByRole('button', { name: '언어: 한국어' }).click();
+    await page.getByRole('button', { name: 'English' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await page.reload();
+    await page.locator('[data-hydrated]').waitFor();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await ctx.close();
+  });
   test('the menu lists the five languages and a pick is remembered', async ({ page }) => {
     await open(page, '/');
     await page.getByRole('button', { name: 'Language: English' }).click();

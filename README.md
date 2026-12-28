@@ -317,7 +317,7 @@ names its mainnet block, and [`wrapped root`](#check-the-root) rebuilds it from 
 | Lounge | 7: tables of nine, the bar, strangers turned away, the host |
 | batch (Go) | 25, including the Merkle tree against the realm's test vectors |
 | api (Go) | 13 |
-| web | 136 Vitest and 109 Playwright end-to-end tests, including signing with a stubbed Adena, a chain that doesn't answer, and a phone-sized layout |
+| web | 138 Vitest and 118 Playwright end-to-end tests, including signing with a stubbed Adena, a chain that doesn't answer, and a phone-sized layout |
 
 CI runs all of it on every pull request, the realms against gno master. The whole flow also ran on a
 local chain: posting a root from the batch's own claim snapshot, signing, refused forgeries, the
@@ -344,8 +344,9 @@ cd web && npm test && npm run e2e
   trading card. **Compare** puts two share links side by side.
 - **Around the season**: `/personas` and `/personas/<id>`, `/season` for the whole chain, and up to five
   wallets added up on one page.
-- **Five languages** (English, Korean, Japanese, Chinese, Spanish), light and dark, and a Table view for
-  every chart.
+- **A sample recap** at `/sample`, from made-up activity, for a look without an address.
+- **Five languages** (English, Korean, Japanese, Chinese, Spanish), starting in the browser's, light and
+  dark, and a Table view for every chart.
 
 The rules are in [`batch/build.go`](batch/build.go) and [`batch/achievements.go`](batch/achievements.go).
 

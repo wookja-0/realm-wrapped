@@ -49,7 +49,7 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
   const season = CONFIG.CURRENT_SEASON;
 
   const open = (a: string) => {
-    const fixture = CONFIG.SHOW_SAMPLE_BUTTONS && a === CONFIG.SAMPLE_ACTIVE_ADDRESS ? '?fixture=full' : '';
+    const fixture = a === CONFIG.FIXTURE_ADDRESS ? '?fixture=full' : '';
     router.push(`/${season.id}/${a}${fixture}`);
   };
 
@@ -120,7 +120,7 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
             <span className="gw-hero-top"><GnolandMark color={false} size={40} />{c.heroTop(season)}</span>
             <span className="gw-hero-main">{c.heroMain}<Spark /></span>
           </h1>
-          <p className="gw-hero-sub">{data.season ? c.heroSubNumbers(data.season.addresses, data.season.transactions) : c.heroSub}</p>
+          <p className="gw-hero-sub">{c.heroSub}</p>
 
           <div className="gw-home-actions">
             <form onSubmit={submit} className="gw-addr-bar" data-invalid={err ? true : undefined}>
@@ -138,14 +138,6 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
           {err
             ? <p id="gw-addr-note" role="alert" className="gw-home-note gw-home-err">{err}</p>
             : <p id="gw-addr-note" className="gw-home-note">{c.introSeveral}</p>}
-          {CONFIG.SHOW_SAMPLE_BUTTONS && (
-            <p className="gw-home-note gw-home-samples">
-              <span>{c.trySample}</span>
-              {[[c.sampleActive, CONFIG.SAMPLE_ACTIVE_ADDRESS], [c.sampleEmpty, CONFIG.SAMPLE_EMPTY_ADDRESS]].map(([label, a]) => (
-                <button key={label} type="button" className="gw-link-btn" onClick={() => { setAddr(a); setErr(''); }}>{label}</button>
-              ))}
-            </p>
-          )}
           <div className="gw-home-live">
             <SeasonCountdown season={season} final={final} />
             <LiveTicker onFinal={setFinal} />
@@ -155,13 +147,13 @@ export function IntroScreen(data: { season: SeasonData | null; personas: Persona
       </div>
 
       <main className="gw-main gw-home">
+        <HowCard />
         {data.season && <SeasonNumbers season={data.season} />}
         {data.personas && <CardSet personas={data.personas} />}
         {data.season && <TopRealms season={data.season} />}
         {data.personas && <Crowd season={data.season} personas={data.personas} />}
         {data.yearbook}
         <div className="gw-hs gw-demo-home"><DemoSign /></div>
-        <HowCard />
         <Closing onAction={toForm} />
       </main>
       <Footer final={final} />

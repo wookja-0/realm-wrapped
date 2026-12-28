@@ -8,6 +8,7 @@ import { Tilt } from './Tilt';
 import { useSpotlight } from './Spotlight';
 import { AchievementIcon, PersonaMedal } from './PersonaIcon';
 import { useCopy } from './useLocale';
+import { useHydrated } from './useReducedMotion';
 import { Footer, Nav, Reveal, Backdrop } from './web';
 
 /** /personas: every persona, the rule that picks it, and how many addresses got it. */
@@ -17,7 +18,7 @@ export function PersonasView({ data, loading }: { data: PersonasData | null; loa
   const t = useCopy();
   const list = data?.personas ?? [];
   return (
-    <div className="gw-page">
+    <div className="gw-page" data-hydrated={useHydrated() || undefined}>
       <Backdrop />
       <Nav />
       <main className="gw-main gw-personas" ref={main}>

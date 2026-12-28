@@ -40,10 +40,6 @@ export const CONFIG = {
   },
   // BuilderSlide shows at most this many cards, then "+N more" (real max is 300+ realms).
   BUILDER_MAX_CARDS: 3,
-  // TODO: the prototype's "Try a sample" buttons. Shown only in fixture mode (dev/tests) until there's
-  // a real sample address to show in production.
-  SHOW_SAMPLE_BUTTONS: process.env.NEXT_PUBLIC_WRAPPED_FIXTURES === '1',
-  // Fixture-mode sample addresses (web/fixtures).
-  SAMPLE_ACTIVE_ADDRESS: 'g1wrappedsampleqqqqqqqqqqqqqqqqqqqqqqqqq',
-  SAMPLE_EMPTY_ADDRESS: 'g1wrappedemptyqqqqqqqqqqqqqqqqqqqqqqqqqq',
+  // Dev/test only: the address that opens web/fixtures/full.json.
+  FIXTURE_ADDRESS: process.env.NEXT_PUBLIC_WRAPPED_FIXTURES === '1' ? 'g1wrappedsampleqqqqqqqqqqqqqqqqqqqqqqqqq' : null,
 } as const;

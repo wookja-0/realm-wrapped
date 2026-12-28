@@ -16,7 +16,8 @@ export function useReducedMotion(): boolean {
 }
 
 const noop = () => () => {};
-/** true once React has hydrated on the client (exposed as data-hydrated for tests). */
+/** true once React has hydrated on the client (on every page's root as data-hydrated: for tests, and for
+ * globals.css to show the page once it's in the visitor's language). */
 export function useHydrated(): boolean {
   return useSyncExternalStore(noop, () => true, () => false);
 }
