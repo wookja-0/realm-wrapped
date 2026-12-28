@@ -120,7 +120,7 @@ export const ja: Copy = {
 
   // intro
   heroTop: (s) => `gno.land ${sn(s)}`, heroMain: '振り返り',
-  heroSubNumbers: (a, t) => `これまでに${fmt(a)}アドレス、トランザクション${fmt(t)}件。今シーズンがどうだったか、その中であなたがどこにいるのかを見てみましょう。`,
+  heroSubNumbers: (a, t) => `${fmt(a)}アドレス、トランザクション${fmt(t)}件。今シーズンがどうだったか、その中であなたがどこにいるのかを見てみましょう。`,
   heroSub: 'gno.land メインネットの今シーズンがどうだったか、その中であなたがどこにいるのかを見てみましょう。',
   addrPlaceholder: 'g1… アドレスを貼り付け',
   bandAction: '自分のシーズンを見る',

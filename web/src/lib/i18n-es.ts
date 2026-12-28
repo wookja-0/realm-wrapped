@@ -172,7 +172,7 @@ export const es: Copy = {
 
   // intro
   heroTop: (s) => `${seasonName(s)} de gno.land`, heroMain: 'Al descubierto',
-  heroSubNumbers: (a, t) => `${fmt(a)} ${pl(a, 'dirección', 'direcciones')} y ${fmt(t)} ${txs(t)} hasta ahora. Así va la temporada, y este es tu lugar en ella.`,
+  heroSubNumbers: (a, t) => `${fmt(a)} ${pl(a, 'dirección', 'direcciones')} y ${fmt(t)} ${txs(t)}. Mira cómo ha ido la temporada y cuál es tu lugar en ella.`,
   heroSub: 'Así va la temporada en la mainnet de gno.land, y este es tu lugar en ella.',
   addrPlaceholder: 'Pega una dirección g1…',
   bandAction: 'Encontrar mi temporada',
@@ -325,7 +325,7 @@ export const es: Copy = {
 
   // achievements, arrival, timeline
   achievementsTitle: 'Logros', allAchievements: 'Todos los logros ↗', newTag: 'NUEVO',
-  collected: (x, of) => `${x} / ${of}`, notEarned: 'todavía no conseguido', achievementsOf: (x) => `${fmt(x)} de ${ACHIEVEMENT_ORDER.length} logros`,
+  collected: (x, of) => `${x} / ${of}`, notEarned: 'no conseguido', achievementsOf: (x) => `${fmt(x)} de ${ACHIEVEMENT_ORDER.length} logros`,
   rarity: (r) => ({ legendary: 'Legendaria', epic: 'Épica', rare: 'Rara', common: 'Común' })[r],
   rarityShare: (share) => `${sharePct(share)} de las direcciones`,
   personaShare: (share) => `${sharePct(share)} de las direcciones obtuvo este perfil`,

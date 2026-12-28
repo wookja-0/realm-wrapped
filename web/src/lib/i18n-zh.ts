@@ -101,7 +101,7 @@ export const zh: Copy = {
 
   // intro
   heroTop: (s) => `gno.land 主网第 ${n(s)} 赛季`, heroMain: '回顾',
-  heroSubNumbers: (a, t) => `到目前为止共 ${fmt(a)} 个地址、${fmt(t)} 笔交易。看看这个赛季过得怎么样，你又处在什么位置。`,
+  heroSubNumbers: (a, t) => `共 ${fmt(a)} 个地址、${fmt(t)} 笔交易。看看这个赛季过得怎么样，你又处在什么位置。`,
   heroSub: '看看 gno.land 主网这个赛季过得怎么样，你又处在什么位置。',
   addrPlaceholder: '粘贴 g1… 地址',
   bandAction: '查看我的赛季',
@@ -252,7 +252,7 @@ export const zh: Copy = {
 
   // achievements, arrival, timeline
   achievementsTitle: '成就', allAchievements: '全部成就 ↗', newTag: '新获得',
-  collected: (x, of) => `${x} / ${of}`, notEarned: '尚未获得', achievementsOf: (x) => `${ACHIEVEMENT_ORDER.length} 个成就中已获得 ${fmt(x)} 个`,
+  collected: (x, of) => `${x} / ${of}`, notEarned: '未获得', achievementsOf: (x) => `${ACHIEVEMENT_ORDER.length} 个成就中已获得 ${fmt(x)} 个`,
   rarity: (r) => ({ legendary: '传说', epic: '史诗', rare: '稀有', common: '普通' })[r],
   rarityShare: (share) => `${sharePct(share)} 的地址拥有`,
   personaShare: (share) => `${sharePct(share)} 的地址获得此角色`,

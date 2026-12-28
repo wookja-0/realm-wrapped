@@ -42,7 +42,7 @@ const en = {
 
   // intro
   heroTop: (s: Season) => `gno.land Mainnet Season ${n(s)}`, heroMain: 'Unwrapped',
-  heroSubNumbers: (a: number, t: number) => `${fmt(a)} addresses and ${fmt(t)} transactions so far. Here's how the season went, and where yours fits in.`,
+  heroSubNumbers: (a: number, t: number) => `${fmt(a)} addresses and ${fmt(t)} transactions. Here's how the season went, and where yours fits in.`,
   heroSub: "Here's how the season went on gno.land mainnet, and where yours fits in.",
   addrPlaceholder: 'Paste a g1… address',
   bandAction: 'Find my season',
@@ -166,7 +166,7 @@ const en = {
 
   // achievements, arrival, timeline
   achievementsTitle: 'Achievements', allAchievements: 'All achievements ↗', newTag: 'NEW',
-  collected: (x: number, of: number) => `${x} / ${of}`, notEarned: 'not earned yet', achievementsOf: achievementsOfText,
+  collected: (x: number, of: number) => `${x} / ${of}`, notEarned: 'not earned', achievementsOf: achievementsOfText,
   rarity: (r: Rarity) => ({ legendary: 'Legendary', epic: 'Epic', rare: 'Rare', common: 'Common' })[r],
   rarityShare: (share: number) => `${sharePct(share)} of addresses`,
   personaShare: (share: number) => `${sharePct(share)} of addresses got this persona`,
@@ -420,7 +420,7 @@ const ko: Copy = {
   date: koDate, short_: koShort, week: koWeek, month: (m) => `${m + 1}월`, badge: (t) => `${t} 배지`,
 
   heroTop: (s) => `gno.land 메인넷 시즌 ${n(s)}`, heroMain: '결산',
-  heroSubNumbers: (a, t) => `지금까지 주소 ${fmt(a)}개, 트랜잭션 ${fmt(t)}건. 이번 시즌이 어땠는지, 그 안에서 내 자리는 어디인지 확인해 보세요.`,
+  heroSubNumbers: (a, t) => `주소 ${fmt(a)}개, 트랜잭션 ${fmt(t)}건. 이번 시즌이 어땠는지, 그 안에서 내 자리는 어디인지 확인해 보세요.`,
   heroSub: 'gno.land 메인넷의 이번 시즌이 어땠는지, 그 안에서 내 자리는 어디인지 확인해 보세요.',
   addrPlaceholder: 'g1… 주소 붙여넣기',
   bandAction: '내 시즌 찾기',
@@ -563,7 +563,7 @@ const ko: Copy = {
   glance: '시즌 한눈에 보기',
 
   achievementsTitle: '업적', allAchievements: '전체 업적 ↗', newTag: '새로 획득',
-  collected: (x, of) => `${x} / ${of}`, notEarned: '아직 못 얻음', achievementsOf: (x) => `업적 ${ACHIEVEMENT_ORDER.length}개 중 ${fmt(x)}개`,
+  collected: (x, of) => `${x} / ${of}`, notEarned: '못 얻음', achievementsOf: (x) => `업적 ${ACHIEVEMENT_ORDER.length}개 중 ${fmt(x)}개`,
   rarity: (r) => ({ legendary: '전설', epic: '영웅', rare: '희귀', common: '일반' })[r],
   rarityShare: (share) => `주소의 ${sharePct(share)}`,
   personaShare: (share) => `주소의 ${sharePct(share)}가 받은 페르소나`,
