@@ -1069,6 +1069,12 @@ a.gw-acct:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
 .gw-card > .gw-sicon:first-child { margin-bottom: 14px; }
 
 /* the demo yearbook signature: on the home page under the yearbook line, and on the no-activity screen */
+.gw-own { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: center; margin-top: 18px; outline: none; }
+.gw-own-title { margin: 0; font-size: 20px; line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; }
+.gw-own .gw-hint { margin: 6px 0 0; }
+.gw-own-btns { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 10px; }
+.gw-own > .gw-compare-err { grid-column: 1 / -1; }
+@media (max-width: 560px) { .gw-own-btns .gw-btn { flex: 1 1 100%; } }
 .gw-demo-home { max-width: 760px; margin-left: auto; margin-right: auto; }
 .gw-demo-home .gw-demo { margin: 0; }
 .gw-empty-demo { width: 100%; max-width: 760px; margin-top: 40px; text-align: left; }

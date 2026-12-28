@@ -75,7 +75,13 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
   }, [down, season, address]);
 
   const claim = status?.claim;
-  if (!status || (!claim && !status.signed)) return null;
+  const shown = !!claim || !!status?.signed;
+  // A link to #yearbook (the demo's) lands here, but the card isn't on the page until its status is.
+  useEffect(() => {
+    if (shown && window.location.hash === '#yearbook') document.getElementById('yearbook')?.scrollIntoView({ block: 'center' });
+  }, [shown]);
+
+  if (!status || !shown) return null;
   const tooLong = messageLength(message) > MESSAGE_MAX;
 
   const sign = async (e: FormEvent) => {
@@ -127,7 +133,7 @@ export function YearbookCard({ season, address, titleOf }: { season: string; add
   };
 
   return (
-    <Reveal as="section" className="gw-card" label={c.ybTitle(season)} style={{ marginTop: 20 }}>
+    <Reveal as="section" id="yearbook" className="gw-card" label={c.ybTitle(season)} style={{ marginTop: 20 }}>
       <MetricIcon id="log" size={48} />
       <h2 className="gw-h3" style={{ marginTop: 14 }}>{c.ybTitle(season)}</h2>
       {status.signed ? (

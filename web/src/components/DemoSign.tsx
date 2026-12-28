@@ -1,14 +1,15 @@
 'use client';
 
-import { useId, useState, type FormEvent } from 'react';
+import Link from 'next/link';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { CONFIG } from '@/lib/config';
-import { adenaOutcome, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
-import { DEMO_SEASON, MESSAGE_MAX, messageLength, signDemoMsg, signOutcome, yearbookUrl, type AdenaTxResponse } from '@/lib/yearbook';
+import { adenaOutcome, PERSONA_TITLES, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
+import { DEMO_SEASON, MESSAGE_MAX, messageLength, signDemoMsg, signOutcome, yearbookUrl, type AdenaTxResponse, type YearbookStatus } from '@/lib/yearbook';
 import { ending, track, type SignStep } from '@/lib/track';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
 import { LoungeSeat } from './LoungeSeat';
-import { MetricIcon } from './PersonaIcon';
+import { MetricIcon, PersonaMedal } from './PersonaIcon';
 import { useCopy } from './useLocale';
 import { ExtLink } from './web';
 
@@ -38,10 +39,23 @@ function signedDemo(address: string, stop: { done: boolean }): Promise<true> {
   });
 }
 
+// The persona of the Season 1 card the address could sign and hasn't, or null. The demo never waits
+// long for it: a slow or failed answer counts as none.
+async function unsignedCard(address: string): Promise<string | null> {
+  try {
+    const r = await fetch(`/api/claim/${CONFIG.CURRENT_SEASON.id}/${address}`, { cache: 'no-store', signal: AbortSignal.timeout(4000) });
+    const s = r.ok ? ((await r.json()) as YearbookStatus) : null;
+    return s?.claim && !s.signed ? s.claim.persona : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * The yearbook for anyone: the realm's open demo season, signed with any Adena address and a line,
  * by the same realm and the same Adena flow as a Season 1 signature, so a visitor without Season 1
- * activity can see a line land on chain. On the home page and the no-activity screen.
+ * activity can see a line land on chain. On the home page and the no-activity screen. An address that
+ * has a Season 1 card of its own is told so before it pays for a demo signature.
  */
 export function DemoSign() {
   const c = useCopy();
@@ -50,11 +64,15 @@ export function DemoSign() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const [signedAs, setSignedAs] = useState<string | null>(null); // the address, once signed
+  const [own, setOwn] = useState<{ address: string; persona: string } | null>(null); // its unsigned Season 1 card
+  const ownRef = useRef<HTMLDivElement>(null);
   const [help, setHelp] = useState<{ kind: AdenaHelpKind; env: WalletEnv } | null>(null);
   const tooLong = messageLength(message) > MESSAGE_MAX;
+  // the form is gone when this takes its place, and the focus with it
+  useEffect(() => { if (own) ownRef.current?.focus(); }, [own]);
 
-  const sign = async (e: FormEvent) => {
-    e.preventDefault();
+  const sign = async (e?: FormEvent) => {
+    e?.preventDefault();
     if (busy || tooLong) return;
     setErr('');
     const count = (step: SignStep) => track(`demo-${step}`);
@@ -75,6 +93,11 @@ export function DemoSign() {
       if (got === 'no-account') return setHelp({ kind: 'no-account', env });
       if (got !== 'connected') return setErr(fail[got]);
       const address = acc.data?.address?.toLowerCase() ?? '';
+      if (own?.address !== address) {
+        const persona = await unsignedCard(address);
+        setOwn(persona ? { address, persona } : null);
+        if (persona) return;
+      }
       const sent = adena.DoContract({
         messages: [signDemoMsg(address, message)],
         memo: '',
@@ -96,6 +119,8 @@ export function DemoSign() {
     }
   };
 
+  const ownHref = own ? `/${CONFIG.CURRENT_SEASON.id}/${own.address}#yearbook` : '';
+
   return (
     <section className="gw-card gw-demo" aria-labelledby={`${id}-t`}>
       <MetricIcon id="log" size={48} />
@@ -105,9 +130,23 @@ export function DemoSign() {
           <p className="gw-kicker">{c.demoSigned}</p>
           <div className="gw-yb-links">
             <ExtLink href={yearbookUrl(DEMO_SEASON, signedAs)}>{c.ybView}</ExtLink>
+            {own && <Link className="gw-ext" href={ownHref}>{c.demoOwnOpen}</Link>}
           </div>
           <LoungeSeat address={signedAs} seat={false} />
         </>
+      ) : own ? (
+        <div ref={ownRef} tabIndex={-1} role="group" aria-labelledby={`${id}-own`} className="gw-own">
+          <PersonaMedal id={own.persona} size={72} />
+          <div>
+            <p id={`${id}-own`} className="gw-own-title">{c.demoOwn(c.personaTitle(own.persona, PERSONA_TITLES[own.persona] ?? own.persona))}</p>
+            <p className="gw-hint" style={{ fontSize: 15 }}>{c.demoOwnLede}</p>
+          </div>
+          <div className="gw-own-btns">
+            <Link className="gw-btn gw-btn-primary" href={ownHref}>{c.demoOwnOpen}</Link>
+            <button type="button" className="gw-btn" disabled={busy} onClick={() => sign()}>{busy ? c.ybSigning : c.demoOwnSkip}</button>
+          </div>
+          {err && <p role="alert" className="gw-compare-err">{err}</p>}
+        </div>
       ) : (
         <>
           <p className="gw-hint" style={{ fontSize: 15, marginTop: 10 }}>{c.demoLede}</p>
