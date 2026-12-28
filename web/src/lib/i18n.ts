@@ -197,7 +197,7 @@ const en = {
   activeDays: (x: number) => plural(x, 'active day', 'active days'),
   streak: (x: number) => `Longest streak: ${fmt(x)} ${plural(x, 'day', 'days')} in a row`,
   perDay: 'Transactions per day', perWeek: 'Active days per week',
-  hintDay: 'Hover, or use the arrow keys; click a day for its list', hintWeek: 'Hover a week, or use the arrow keys',
+  hintDay: (list: boolean) => (list ? 'Hover, or use the arrow keys; click a day for its list' : 'Hover, or use the arrow keys'), hintWeek: 'Hover a week, or use the arrow keys',
   dayText, weekText, less: 'Less', more: 'More', zeroDays: '0 days', sevenDays: '7 days',
   daysWithTx: (x: number) => `${fmt(x)} ${plural(x, 'day', 'days')} with transactions`,
   activeDaysInAll: (x: number) => `${fmt(x)} active ${plural(x, 'day', 'days')} in all`,
@@ -629,7 +629,7 @@ const ko: Copy = {
 
   calendarKicker: (shared) => (shared ? '주별로 본 시즌' : '날짜별로 본 나의 시즌'), activeDays: () => '일 활동',
   streak: (x) => `최장 연속 ${fmt(x)}일`, perDay: '일별 트랜잭션', perWeek: '주별 활동일',
-  hintDay: '마우스를 올리거나 방향키로 보고, 날짜를 누르면 목록이 열려요', hintWeek: '마우스를 올리거나 방향키로 보세요',
+  hintDay: (list) => (list ? '마우스를 올리거나 방향키로 보고, 날짜를 누르면 목록이 열려요' : '마우스를 올리거나 방향키로 보세요'), hintWeek: '마우스를 올리거나 방향키로 보세요',
   dayText: (c: CalendarCell) => (c.future ? `${koShort(c.date)}은 아직이에요` : c.count ? `${koShort(c.date)} 트랜잭션 ${fmt(c.count)}건` : `${koShort(c.date)} 활동 없음`),
   weekText: (c: CalendarCell, start: string, i: number) => (c.future ? `${koWeek(i, start)} 주는 아직이에요` : `${koWeek(i, start)} 주: 7일 중 ${c.count}일 활동`),
   less: '적음', more: '많음', zeroDays: '0일', sevenDays: '7일',

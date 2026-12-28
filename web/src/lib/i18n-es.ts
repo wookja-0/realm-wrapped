@@ -386,7 +386,7 @@ export const es: Copy = {
   activeDays: (x) => pl(x, 'día activo', 'días activos'),
   streak: (x) => `Racha más larga: ${fmt(x)} ${pl(x, 'día seguido', 'días seguidos')}`,
   perDay: 'Transacciones por día', perWeek: 'Días activos por semana',
-  hintDay: 'Pasa el cursor o usa las flechas; haz clic en un día para ver su lista', hintWeek: 'Pasa el cursor sobre una semana o usa las flechas',
+  hintDay: (list) => (list ? 'Pasa el cursor o usa las flechas; haz clic en un día para ver su lista' : 'Pasa el cursor o usa las flechas'), hintWeek: 'Pasa el cursor sobre una semana o usa las flechas',
   dayText: (c: CalendarCell) => (c.future ? `El ${esShort(c.date)} todavía no llega` : c.count ? `${fmt(c.count)} ${txs(c.count)} el ${esShort(c.date)}` : `Sin actividad el ${esShort(c.date)}`),
   weekText: (c: CalendarCell, start: string, i: number) => (c.future ? `La semana del ${esWeek(i, start)} todavía no llega` : `${c.count} de 7 días con actividad, semana del ${esWeek(i, start)}`),
   less: 'Menos', more: 'Más', zeroDays: '0 días', sevenDays: '7 días',

@@ -108,7 +108,7 @@ export function ActivityCalendar({ data, wallets }: { data: WrappedData; wallets
         <p id={readout} className="gw-cal-readout" aria-live="polite">
           {view === 'table'
             ? daily ? c.daysWithTx(cal.activeDays) : c.activeDaysInAll(cal.activeDays)
-            : active !== null ? text(active) : daily ? c.hintDay : c.hintWeek}
+            : active !== null ? text(active) : daily ? c.hintDay(owners.length > 0) : c.hintWeek}
         </p>
         <div className="gw-chart-foot">
           <div className={`gw-cal-legend ${view === 'table' ? 'gw-viz-hidden' : ''}`} aria-hidden="true">

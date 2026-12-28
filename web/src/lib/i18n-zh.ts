@@ -308,7 +308,7 @@ export const zh: Copy = {
   activeDays: () => '个活跃日',
   streak: (x) => `最长连续活跃 ${fmt(x)} 天`,
   perDay: '每日交易', perWeek: '每周活跃天数',
-  hintDay: '悬停或用方向键查看；点击某天可查看交易列表', hintWeek: '悬停在某一周上，或用方向键查看',
+  hintDay: (list) => (list ? '悬停或用方向键查看；点击某天可查看交易列表' : '悬停或用方向键查看'), hintWeek: '悬停在某一周上，或用方向键查看',
   dayText: (c: CalendarCell) => (c.future ? `${zhShort(c.date)}还没到` : c.count ? `${zhShort(c.date)} 交易 ${fmt(c.count)} 笔` : `${zhShort(c.date)} 无活动`),
   weekText: (c: CalendarCell, start: string, i: number) => (c.future ? `${zhWeek(i, start)} 这一周还没到` : `${zhWeek(i, start)} 这一周：7 天中活跃 ${c.count} 天`),
   less: '少', more: '多', zeroDays: '0 天', sevenDays: '7 天',

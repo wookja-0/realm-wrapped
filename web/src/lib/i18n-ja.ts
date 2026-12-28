@@ -323,7 +323,7 @@ export const ja: Copy = {
   // calendar and day list
   calendarKicker: (shared) => (shared ? '週ごとに見るシーズン' : '日ごとに見るあなたのシーズン'), activeDays: () => '日間の活動',
   streak: (x) => `最長${fmt(x)}日連続`, perDay: '日ごとのトランザクション', perWeek: '週ごとの活動日数',
-  hintDay: 'カーソルを合わせるか矢印キーで確認し、日付をクリックすると一覧が開きます', hintWeek: 'カーソルを合わせるか、矢印キーで確認できます',
+  hintDay: (list) => (list ? 'カーソルを合わせるか矢印キーで確認し、日付をクリックすると一覧が開きます' : 'カーソルを合わせるか、矢印キーで確認できます'), hintWeek: 'カーソルを合わせるか、矢印キーで確認できます',
   dayText: (c: CalendarCell) => (c.future ? `${jaShort(c.date)}はまだ来ていません` : c.count ? `${jaShort(c.date)} トランザクション${fmt(c.count)}件` : `${jaShort(c.date)} 活動なし`),
   weekText: (c: CalendarCell, start: string, i: number) => (c.future ? `${jaWeek(i, start)}の週はまだ来ていません` : `${jaWeek(i, start)}の週: 7日中${c.count}日活動`),
   less: '少ない', more: '多い', zeroDays: '0日', sevenDays: '7日',

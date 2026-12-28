@@ -825,6 +825,10 @@ test.describe('intro and empty', () => {
     await expect(pills).toContainText('A sample recap, from made-up activity.');
     await expect(page.locator('.gw-persona-title:visible')).toHaveText('Realm Hopper');
     await expect(page.locator('#share:visible')).not.toContainText('Someone shared');
+    // the calendar a visitor's own recap has, day by day; its days don't open, as there's no address behind them
+    const cal = page.getByRole('region', { name: 'Calendar' }).filter({ visible: true });
+    await expect(cal).toContainText('Your season, day by day');
+    await expect(cal.locator('.gw-cal-readout')).toHaveText('Hover, or use the arrow keys');
     // nobody's recap: nothing to sign, no address, no other recap to compare with
     await expect(page.locator('#yearbook:visible, .gw-compare-form:visible')).toHaveCount(0);
     expect(await page.locator('main:visible').innerText()).not.toMatch(/g1[a-z0-9]{4}/);

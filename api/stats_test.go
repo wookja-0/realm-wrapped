@@ -25,11 +25,12 @@ func TestStatsCountsVisitorsOncePerDay(t *testing.T) {
 	s.hit(hit{Kind: "home", Ref: "t.co", UA: testUA, IP: "1.2.3.4", Lang: "ko-KR,ko;q=0.9"}, has)
 	s.hit(hit{Kind: "recap", Address: testAddr, UA: testUA, IP: "1.2.3.4"}, has)
 	s.hit(hit{Kind: "share", UA: "Mozilla/5.0 (Macintosh)", IP: "5.6.7.8", Lang: "en-US"}, has)
+	s.hit(hit{Kind: "sample", UA: testUA, IP: "1.2.3.4"}, has)
 	s.hit(hit{Kind: "home", UA: "Twitterbot/1.0", IP: "9.9.9.9"}, has) // a link preview: not a visit
 	s.hit(hit{Kind: "login", UA: testUA, IP: "1.2.3.4"}, has)          // unknown kind: dropped
 
 	d := s.view().Days["2026-12-07"]
-	if d == nil || d.Visitors != 2 || d.Views["home"] != 1 || d.Views["recap"] != 1 || d.Views["share"] != 1 {
+	if d == nil || d.Visitors != 2 || d.Views["home"] != 1 || d.Views["recap"] != 1 || d.Views["share"] != 1 || d.Views["sample"] != 1 {
 		t.Fatalf("views %v, visitors %d", d.Views, d.Visitors)
 	}
 	// the first page decides the source: t.co is X; a share link is the share loop

@@ -354,7 +354,7 @@ export function WrappedPage({ data, ogSrc = '', shares, sample }: { data: Wrappe
           {(data.calendar?.daily?.length || data.calendar?.weeks?.length) ? (
             <Card label="Calendar" className="gw-span-12 gw-card-soft">
               <MetricIcon id="days" size={48} />
-              <p className="gw-kicker">{c.calendarKicker(shared)}</p>
+              <p className="gw-kicker">{c.calendarKicker(!data.calendar.daily)}</p>
               <ActivityCalendar data={data} />
             </Card>
           ) : null}

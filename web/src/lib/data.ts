@@ -122,12 +122,13 @@ export async function getFixtureSeasonOver(): Promise<SeasonData | null> {
 
 /**
  * /sample: a recap for a visitor without an address to look up. fixtures/full.json's made-up activity as
- * a share view, with its hours, realms that exist on mainnet, and the live season's date and state.
+ * a share view, with the daily calendar and hours a visitor's own recap has, realms that exist on
+ * mainnet, and the live season's date and state.
  */
 export function sampleRecap(season: SeasonData | null): WrappedData {
   const d = full as unknown as WrappedData;
   return {
-    ...redactFixture(d), shareId: undefined, hours: d.hours,
+    ...redactFixture(d), shareId: undefined, calendar: d.calendar, hours: d.hours,
     dataAsOf: season?.dataAsOf ?? d.dataAsOf, final: season?.final,
     topRealms: [
       { path: 'gno.land/r/gnoland/wugnot', topFunc: 'Approve', calls: 312 },

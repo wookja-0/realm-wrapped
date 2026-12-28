@@ -31,7 +31,7 @@ import (
 
 // Page kinds, sources and events the counter accepts; anything else is dropped.
 var (
-	pageKinds = []string{"home", "recap", "share", "wallets", "personas", "season", "privacy", "compare", "other"}
+	pageKinds = []string{"home", "recap", "share", "wallets", "personas", "season", "privacy", "compare", "sample", "other"}
 	eventKeys = signEvents([]string{"card", "image", "x", "discord", "copy", "adena", "story"})
 	langKeys  = []string{"en", "ko", "ja", "zh", "es"} // the site's languages; any other counts as "other"
 	kst       = time.FixedZone("KST", 9*60*60)
