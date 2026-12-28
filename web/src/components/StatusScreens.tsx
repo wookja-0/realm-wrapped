@@ -1,6 +1,6 @@
 'use client';
 
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { FIND_HREF, gnoscanAccount, shortAddress } from '@/lib/wrapped';
 import { DemoSign } from './DemoSign';
@@ -38,7 +38,7 @@ function LoadingAddress() {
 }
 
 /** No recap for the address (API 404), or txCount 0. After the season (`final`), it's no longer "yet". */
-export function EmptyState({ address, dataAsOf, final, seasonLabel }: { address: string; dataAsOf: string | null; final?: boolean; seasonLabel: string }) {
+export function EmptyState({ address, dataAsOf, final, seasonLabel, cost }: { address: string; dataAsOf: string | null; final?: boolean; seasonLabel: string; cost: ReactNode }) {
   const router = useRouter();
   const c = useCopy();
   const label = c.seasonLabel(seasonLabel.replace(/^Season /, 's'));
@@ -65,7 +65,7 @@ export function EmptyState({ address, dataAsOf, final, seasonLabel }: { address:
           <button type="button" className="gw-btn gw-btn-lg" onClick={() => router.push(FIND_HREF)}>{c.tryAnother}</button>
           <MetricIcon id="arrival" size={64} />
         </div>
-        <div className="gw-empty-demo"><DemoSign /></div>
+        <div className="gw-empty-demo"><DemoSign cost={cost} /></div>
       </main>
       <Footer dataAsOf={dataAsOf} final={final} />
     </div>

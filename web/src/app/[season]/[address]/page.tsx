@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { SigningCostNow } from '@/components/SigningCostNow';
 import { EmptyState } from '@/components/StatusScreens';
 import { WrappedPage } from '@/components/WrappedPage';
 import { FIXTURES_ENABLED, getFixture, getSeasonStatus, getShares, getWrapped } from '@/lib/data';
@@ -36,7 +37,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 export default async function Page(props: Props) {
   const { season, address, fixture, data } = await load(props);
   if (isEmpty(data)) {
-    return <EmptyState address={address} {...await getSeasonStatus(season)} seasonLabel={`Season ${season.replace(/^s/i, '')}`} />;
+    return <EmptyState address={address} {...await getSeasonStatus(season)} cost={<SigningCostNow />} seasonLabel={`Season ${season.replace(/^s/i, '')}`} />;
   }
   // Preview the card a share link shows (its own OG route, no address), not this page's.
   const q = fixture ? `?fixture=${fixture}` : '';

@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { CONFIG } from '@/lib/config';
 import { adenaOutcome, PERSONA_TITLES, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
 import { DEMO_SEASON, keepDraft, MESSAGE_MAX, messageLength, signDemoMsg, signOutcome, yearbookUrl, type AdenaTxResponse, type YearbookStatus } from '@/lib/yearbook';
@@ -55,9 +55,10 @@ async function unsignedCard(address: string): Promise<string | null> {
  * The yearbook for anyone: the realm's open demo season, signed with any Adena address and a line,
  * by the same realm and the same Adena flow as a Season 1 signature, so a visitor without Season 1
  * activity can see a line land on chain. On the home page and the no-activity screen. An address that
- * has a Season 1 card of its own is told so before it pays for a demo signature.
+ * has a Season 1 card of its own is told so before it pays for a demo signature. `cost` is the line saying
+ * what it costs, from the server (SigningCostNow).
  */
-export function DemoSign() {
+export function DemoSign({ cost }: { cost: ReactNode }) {
   const c = useCopy();
   const id = useId();
   const [message, setMessage] = useState('');
@@ -68,6 +69,23 @@ export function DemoSign() {
   const ownRef = useRef<HTMLDivElement>(null);
   const [help, setHelp] = useState<{ kind: AdenaHelpKind; env: WalletEnv } | null>(null);
   const tooLong = messageLength(message) > MESSAGE_MAX;
+  // A link to #demo: the home page's season sections arrive above it after it is scrolled to, and push it
+  // away. Stay with it while the page settles, unless the visitor scrolls.
+  const section = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.location.hash !== '#demo') return;
+    const moved = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const;
+    const page = new ResizeObserver(() => section.current?.scrollIntoView({ block: 'center' }));
+    const stop = () => {
+      page.disconnect();
+      clearTimeout(settled);
+      for (const e of moved) window.removeEventListener(e, stop);
+    };
+    const settled = setTimeout(stop, 5000);
+    page.observe(document.body);
+    for (const e of moved) window.addEventListener(e, stop, { passive: true });
+    return stop;
+  }, []);
   // the form is gone when this takes its place, and the focus with it
   useEffect(() => { if (own) ownRef.current?.focus(); }, [own]);
 
@@ -122,7 +140,7 @@ export function DemoSign() {
   const ownHref = own ? `/${CONFIG.CURRENT_SEASON.id}/${own.address}#yearbook` : '';
 
   return (
-    <section className="gw-card gw-demo" aria-labelledby={`${id}-t`}>
+    <section ref={section} id="demo" className="gw-card gw-demo" aria-labelledby={`${id}-t`}>
       <MetricIcon id="log" size={48} />
       <h2 id={`${id}-t`} className="gw-h3" style={{ marginTop: 14 }}>{c.demoTitle}</h2>
       {signedAs ? (
@@ -162,7 +180,7 @@ export function DemoSign() {
             <p className="gw-hint" style={{ color: tooLong ? 'var(--warn)' : undefined }}>{messageLength(message)}/{MESSAGE_MAX} · {c.ybPublic}</p>
             {err && <p role="alert" className="gw-compare-err">{err}</p>}
           </form>
-          <p className="gw-hint" style={{ marginTop: 12 }}>{c.ybCost}</p>
+          {cost}
           <p className="gw-hint">{c.ybNetwork}</p>
         </>
       )}

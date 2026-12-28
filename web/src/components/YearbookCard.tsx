@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useEffect, useId, useState, type FormEvent } from 'react';
 import { CONFIG } from '@/lib/config';
 import { adenaOutcome, shortAddress, walletEnv, type AdenaResponse, type WalletEnv } from '@/lib/wrapped';
@@ -8,6 +9,7 @@ import { ending, track, type SignStep } from '@/lib/track';
 import { AdenaHelp, type AdenaHelpKind } from './AdenaHelp';
 import { AdenaIcon } from './AdenaIcon';
 import { LoungeSeat } from './LoungeSeat';
+import { SigningCost } from './SigningCost';
 import { useCopy } from './useLocale';
 import { ExtLink, Reveal } from './web';
 import { MetricIcon } from './PersonaIcon';
@@ -41,8 +43,8 @@ function signedOnChain(season: string, address: string, stop: { done: boolean })
 
 /**
  * The owner's "sign the yearbook" card: with Adena, the recap's address records its persona and
- * achievements in the yearbook realm, proven by the batch's claim snapshot. Hidden while the
- * snapshot hasn't got the address (and it hasn't signed), or when the status can't be read. When the
+ * achievements in the yearbook realm, proven by the batch's claim snapshot. An address the
+ * snapshot hasn't got yet reads why, and when it can sign. Hidden when the status can't be read. When the
  * chain doesn't answer, it says so and holds the Sign button, asking again every 30s until it does.
  */
 export function YearbookCard({ season, address, titleOf, onSignable }: {
@@ -78,7 +80,7 @@ export function YearbookCard({ season, address, titleOf, onSignable }: {
   }, [down, season, address]);
 
   const claim = status?.claim;
-  const shown = !!claim || !!status?.signed;
+  const shown = !!claim || !!status?.signed || !!status?.unlisted;
   const signable = !!claim && !status?.signed;
   useEffect(() => onSignable?.(signable), [signable, onSignable]);
   // A link to #yearbook (the demo's) lands here, but the card isn't on the page until its status is.
@@ -147,9 +149,15 @@ export function YearbookCard({ season, address, titleOf, onSignable }: {
           <div className="gw-yb-links">
             <ExtLink href={yearbookUrl(season, address)}>{c.ybView}</ExtLink>
           </div>
+          {status.held && <p className="gw-hint" style={{ marginTop: 12 }}>{c.ybHeld}</p>}
           <LoungeSeat address={address} seat />
         </>
-      ) : claim && (
+      ) : !claim ? (
+        <>
+          <p className="gw-hint" style={{ fontSize: 15, marginTop: 10 }}>{c.ybSoon}</p>
+          <div className="gw-yb-links"><Link className="gw-ext" href="/#demo">{c.ybSoonDemo}</Link></div>
+        </>
+      ) : (
         <>
           <p className="gw-hint" style={{ fontSize: 15, marginTop: 10 }}>{c.ybLede(titleOf(claim.persona))}</p>
           {down && <p role="status" className="gw-hint" style={{ color: 'var(--warn)', marginTop: 10 }}>{c.ybChainDown}</p>}
@@ -165,7 +173,7 @@ export function YearbookCard({ season, address, titleOf, onSignable }: {
             <p className="gw-hint" style={{ color: tooLong ? 'var(--warn)' : undefined }}>{messageLength(message)}/{MESSAGE_MAX} · {c.ybPublic}</p>
             {err && <p role="alert" className="gw-compare-err">{err}</p>}
           </form>
-          <p className="gw-hint" style={{ marginTop: 12 }}>{c.ybCost}</p>
+          <SigningCost held={status.held} />
           <p className="gw-hint">{c.ybNetwork}</p>
         </>
       )}

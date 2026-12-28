@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { connection } from 'next/server';
 import { CardSet, Crowd, SeasonNumbers, TopRealms, YearbookLine } from '@/components/HomeSections';
 import { IntroScreen } from '@/components/IntroScreen';
+import { SigningCostNow } from '@/components/SigningCostNow';
 import { SeasonOver } from '@/components/SeasonOver';
 import { yearbookSigners } from '@/lib/chain';
 import { CONFIG } from '@/lib/config';
@@ -19,6 +20,7 @@ export default function Home({ searchParams }: PageProps<'/'>) {
       over={<Suspense fallback={null}><Over searchParams={searchParams} /></Suspense>}
       // tests never reach the chain
       yearbook={FIXTURES_ENABLED ? null : <Suspense fallback={null}><Signers season={SEASON} /></Suspense>}
+      cost={<SigningCostNow />}
     />
   );
 }

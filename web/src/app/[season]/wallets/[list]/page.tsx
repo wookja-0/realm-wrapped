@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { CombinedView } from '@/components/CombinedView';
+import { SigningCostNow } from '@/components/SigningCostNow';
 import { EmptyState } from '@/components/StatusScreens';
 import { FIXTURES_ENABLED, getFixture, getSeasonStatus, getWrapped } from '@/lib/data';
 import { combine, isEmpty, parseAddresses, WALLETS_MAX, type Wallet } from '@/lib/wrapped';
@@ -26,7 +27,7 @@ export default async function Page({ params, searchParams }: Props) {
     return { address, recap: isEmpty(recap) ? null : { ...recap!, address } };
   }));
   if (!combine(wallets)) {
-    return <EmptyState address={addresses[0]} {...await getSeasonStatus(season)} seasonLabel={`Season ${season.replace(/^s/i, '')}`} />;
+    return <EmptyState address={addresses[0]} {...await getSeasonStatus(season)} cost={<SigningCostNow />} seasonLabel={`Season ${season.replace(/^s/i, '')}`} />;
   }
   return <CombinedView wallets={wallets} />;
 }

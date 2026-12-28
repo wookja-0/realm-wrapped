@@ -66,7 +66,8 @@ The first three steps need no wallet; the whole path takes a few minutes.
    free seat, its empty seats waiting for the personas that haven't shown up.
 4. **Sign the demo season** with any [Adena](https://adena.app) address, no Season 1 activity needed:
    1. Have a little GNOT in Adena on gno.land mainnet. Signing costs about 0.3 GNOT, nearly all of it a
-      storage deposit you get back if you take the signature back ([Costs](#costs)).
+      storage deposit you get back if you take the signature back, unless the chain is restricting GNOT
+      transfers then ([Costs](#costs)).
    2. On the [home page](https://realmwrapped.wookjin.cloud), scroll to **Try signing the yearbook**,
       leave a line and press **Sign the demo with Adena**. Adena switches to gno.land mainnet for the transaction.
    3. The card then offers the lounge: leave a line for the bar and press **Take a seat with Adena**.
@@ -164,7 +165,7 @@ with the card in [`gno/p/card`](gno/p/card) and the lounge in [`gno/r/lounge`](g
 |---|---|---|
 | `Sign(season, persona, ids, numbers, index, total, proof, line)` | a wallet, for its own address | Verifies the caller's leaf against the season's root and records the signature. Signing again replaces the line and keeps its place. |
 | `SignDemo(line)` | a wallet | Signs the open `demo` season as a Visitor, with no proof. |
-| `Unsign(season)` | a wallet, for its own signature | Takes the signature back; the chain returns its storage deposit to the signer. |
+| `Unsign(season)` | a wallet, for its own signature | Takes the signature back; the chain returns its storage deposit to the signer, except while it restricts GNOT transfers. |
 | `PersonaOf` · `HasAchievement` · `CardOf` · `Signers` · `Root` | anyone, other realms too | Read a signature, its card as a markdown image, a count, or a season's root and block. |
 | `SetRoot(season, root, dataAsOf, block, shares, final)` | admin | Posts or replaces a season's root; a final season can't change. Emits `RootPosted`. |
 | `Hide(season, addr, hidden)` | admin | Hides an address's lines, even ones it signs later, or shows them again. |
