@@ -44,9 +44,10 @@ const SHARE_CARD_W = 280;
  * Season recap as a scrolling web page. Sections follow the handoff's hide rules (slideIds).
  * Two views: the owner's (/<season>/<address>) and a shared one (/<season>/s/<id>, data.shared), which
  * has no address in any form — no address chip, no Gnoscan account or tx links, no links to realm
- * paths the batch masked — and offers "unwrap your own" instead of the share tools.
+ * paths the batch masked — and offers "unwrap your own" instead of the share tools. `sample` is the
+ * shared view of made-up data (/sample): it says so, and offers "unwrap your own" from the top.
  */
-export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc: string; shares?: SeasonShares }) {
+export function WrappedPage({ data, ogSrc = '', shares, sample }: { data: WrappedData; ogSrc?: string; shares?: SeasonShares; sample?: boolean }) {
   const hydrated = useHydrated();
   const c = useCopy();
   const [toast, setToast] = useState('');
@@ -144,6 +145,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
           <div className="gw-hero-text">
             <Reveal>
               <div className="gw-pills">
+                {sample && <span className="gw-glass-pill gw-glass-pill-on gw-sample-pill">{c.winCaption}</span>}
                 <span className="gw-glass-pill">{seasonPill(season)}</span>
                 {data.final && <span className="gw-glass-pill gw-glass-pill-on">{c.final}</span>}
                 {season && <SeasonCountdown season={season} final={data.final} />}
@@ -179,6 +181,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
                   </button>
                   {/* the card to sign is near the page's end */}
                   {signable && <a className="gw-btn gw-recap-sign" href="#yearbook">{c.ybTitle(season.id)}</a>}
+                  {sample && <Link className="gw-btn gw-recap-sign" href={FIND_HREF}>{c.unwrapOwn}</Link>}
                 </div>
               </Reveal>
             )}
@@ -519,7 +522,7 @@ export function WrappedPage({ data, ogSrc, shares }: { data: WrappedData; ogSrc:
             {season && <div className="gw-share-stage" style={{ ['--pc-hi' as string]: pc.hi, ['--pc-mid' as string]: pc.mid, ['--pc-deep' as string]: pc.deep }}><LiveCard vm={cardVm(data, c, shares)} label={c.sharedCardOpen} title={c.sharedCardTitle} width={SHARE_CARD_W} /></div>}
             <div className="gw-share-text">
               <h2 className="gw-h2">{c.getYourOwn}</h2>
-              <p className="gw-lede">{season ? c.sharedLede(season) : ''}</p>
+              <p className="gw-lede">{sample ? c.heroSub : season ? c.sharedLede(season) : ''}</p>
               <div className="gw-share-actions">
                 <Link className="gw-btn gw-btn-primary" href={FIND_HREF}>{c.unwrapOwn}</Link>
                 <button type="button" className="gw-btn" onClick={() => { copy(window.location.href, c.linkCopied); track('copy'); }}>

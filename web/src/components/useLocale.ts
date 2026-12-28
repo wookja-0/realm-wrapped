@@ -1,22 +1,15 @@
 'use client';
 
 import { useEffect, useSyncExternalStore } from 'react';
-import { COPY, LOCALE_TAGS, LOCALES, type Copy, type Locale } from '@/lib/i18n';
+import { COPY, LOCALE_TAGS, type Copy, type Locale } from '@/lib/i18n';
 
-// The visitor's language: what they picked (localStorage), else English, for everyone, whatever the
-// browser's language or where they are. The server renders English; a saved pick applies after hydration.
+// The visitor's language: what they picked (localStorage), else their browser's, else English. The boot
+// script (app/layout.tsx) works it out before first paint and leaves it on <html data-lang>. The server
+// renders English; the visitor's language applies after hydration.
 const KEY = 'gw-lang';
 const listeners = new Set<() => void>();
 
-function read(): Locale {
-  try {
-    const v = localStorage.getItem(KEY);
-    if (v && (LOCALES as string[]).includes(v)) return v as Locale;
-  } catch {
-    // storage blocked: English
-  }
-  return 'en';
-}
+const read = () => (document.documentElement.dataset.lang ?? 'en') as Locale;
 const subscribe = (cb: () => void) => { listeners.add(cb); return () => { listeners.delete(cb); }; };
 
 export function useLocale(): Locale {
@@ -24,6 +17,7 @@ export function useLocale(): Locale {
 }
 
 export function setLocale(l: Locale) {
+  document.documentElement.dataset.lang = l;
   try { localStorage.setItem(KEY, l); } catch { /* the choice lasts for this page only */ }
   listeners.forEach((cb) => cb());
 }

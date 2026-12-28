@@ -2,6 +2,7 @@ import 'server-only';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { cacheLife } from 'next/cache';
+import full from '../../fixtures/full.json';
 import { DAY_TX_CAP, seasonShares, type DayTx, type PersonasData, type SeasonData, type SeasonShares, type WrappedData } from './wrapped';
 import type { Claim } from './yearbook';
 
@@ -119,6 +120,23 @@ export async function getFixtureSeasonOver(): Promise<SeasonData | null> {
   return JSON.parse(await readFile(path.join(process.cwd(), 'fixtures', 'season-over.json'), 'utf8')) as SeasonData;
 }
 
+/**
+ * /sample: a recap for a visitor without an address to look up. fixtures/full.json's made-up activity as
+ * a share view, with its hours, realms that exist on mainnet, and the live season's date and state.
+ */
+export function sampleRecap(season: SeasonData | null): WrappedData {
+  const d = full as unknown as WrappedData;
+  return {
+    ...redactFixture(d), shareId: undefined, hours: d.hours,
+    dataAsOf: season?.dataAsOf ?? d.dataAsOf, final: season?.final,
+    topRealms: [
+      { path: 'gno.land/r/gnoland/wugnot', topFunc: 'Approve', calls: 312 },
+      { path: 'gno.land/r/gnoswap/gns', topFunc: 'Approve', calls: 198 },
+      { path: 'gno.land/r/gnoswap/router', topFunc: 'ExactInSwapRoute', calls: 41 },
+    ],
+  };
+}
+
 /** Shares for a recap's rarity tiers; undefined until the batch has written personas.json. */
 export async function getShares(season: string, fixture?: string): Promise<SeasonShares | undefined> {
   const p = fixture ? await getFixturePersonas() : await getPersonas(season).catch(() => null);
@@ -134,7 +152,7 @@ export async function getFixtureByShareId(id: string): Promise<WrappedData | nul
   return null;
 }
 
-/** Dev-only mirror of the batch's redact() (batch/share.go), so share views can be tested on fixtures. */
+/** Mirror of the batch's redact() (batch/share.go), for share views of fixtures: the tests' and the sample's. */
 function redactFixture(d: WrappedData): WrappedData {
   // fixtures abbreviate the owner's namespace ("gno.land/r/g1wrap.../hello"), so mask by prefix too
   const mask = (p: string) => p.split(d.address).join('…').replace(new RegExp(`${d.address.slice(0, 6)}[^/]*`, 'g'), '…');

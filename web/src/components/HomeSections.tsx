@@ -210,14 +210,21 @@ export function YearbookLine({ signers }: { signers: number }) {
   );
 }
 
-/** The product, on the page's grid: screenshots of a sample recap. */
+/** What the site does, in the order a visitor does it, beside screenshots of the sample recap. */
 export function HowCard() {
   const c = useCopy();
   return (
     <section className="gw-hs gw-how" aria-labelledby="gw-how-title">
-      <div className="gw-how-head">
+      <div>
         <h2 id="gw-how-title" className="gw-how-title">{c.howTitle}</h2>
-        <p className="gw-how-text">{c.howText}</p>
+        <ol className="gw-how-steps">
+          {c.howSteps.map(([title, text], i) => (
+            <Reveal as="li" key={title} delay={i * 120}>
+              <span className="gw-how-n" aria-hidden="true">{i + 1}</span>
+              <div><h3>{title}</h3><p>{text}</p></div>
+            </Reveal>
+          ))}
+        </ol>
       </div>
       <HomeWindow />
     </section>

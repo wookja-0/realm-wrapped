@@ -7,6 +7,7 @@ import { FIND_HREF, addDays, daySeries, fmt, fmtGas, gasPerTx, gnoscanRealm, pea
 import { DailyChart } from './DailyChart';
 import { useSpotlight } from './Spotlight';
 import { useCopy } from './useLocale';
+import { useHydrated } from './useReducedMotion';
 import { SeasonCountdown } from './SeasonCountdown';
 import { Card, ExtLink, Footer, Nav, PathText, Reveal, Backdrop, Pill } from './web';
 import { MiniBars } from './StatViz';
@@ -29,7 +30,7 @@ export function SeasonView({ data, loading }: { data: SeasonData | null; loading
   ] : [];
   const newcomers = data ? peakIndex(data.dailyArrivals) : -1; // the day the most addresses arrived
   return (
-    <div className="gw-page">
+    <div className="gw-page" data-hydrated={useHydrated() || undefined}>
       <Backdrop />
       <Nav />
       <main className="gw-main gw-personas" ref={main}>

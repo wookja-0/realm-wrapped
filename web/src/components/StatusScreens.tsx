@@ -6,13 +6,14 @@ import { FIND_HREF, gnoscanAccount, shortAddress } from '@/lib/wrapped';
 import { DemoSign } from './DemoSign';
 import { MetricIcon } from './PersonaIcon';
 import { useCopy } from './useLocale';
+import { useHydrated } from './useReducedMotion';
 import { Footer, Nav, Backdrop } from './web';
 
 /** Shown while the address's recap loads (route loading boundary). */
 export function LoadingScreen() {
   const c = useCopy();
   return (
-    <div className="gw-page">
+    <div className="gw-page" data-hydrated={useHydrated() || undefined}>
       <Backdrop />
       <Nav />
       <main className="gw-main gw-center">
@@ -42,7 +43,7 @@ export function EmptyState({ address, dataAsOf, final, seasonLabel }: { address:
   const c = useCopy();
   const label = c.seasonLabel(seasonLabel.replace(/^Season /, 's'));
   return (
-    <div className="gw-page">
+    <div className="gw-page" data-hydrated={useHydrated() || undefined}>
       <Backdrop />
       <Nav short={shortAddress(address)} explorer={gnoscanAccount(address)} />
       <main className="gw-main gw-empty">
