@@ -37,7 +37,10 @@ if ! healthy "$sha"; then
 fi
 
 echo "$sha" >.deployed
-# unused images of this repo older than a week (Caddy's image stays)
-docker image prune -af --filter "until=168h" \
-  --filter "label=org.opencontainers.image.source=https://github.com/wookja-0/realm-wrapped" >/dev/null
+# keep this version's images and the previous one's, to roll back to; an image in use is never removed
+if [ -n "$prev" ] && [ "$sha" != "$prev" ]; then # otherwise the version before this one isn't known
+  docker images --format '{{.Repository}}:{{.Tag}}' |
+    awk -F: -v new="$sha" -v old="$prev" '$1 ~ /^ghcr\.io\/wookja-0\/gno-wrapped-(web|api|batch)$/ && length($2) == 40 && $2 != new && $2 != old' |
+    xargs -r docker rmi >/dev/null || echo "some old images were not removed" >&2
+fi
 echo "deployed ${sha}"
